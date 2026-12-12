@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    /* Tipografi */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Palet Utama & Navigasi (Login, Sidebar, Spanduk) */
+    --color-disiplin-biru: #29569B;
+    --color-disiplin-gelap: #0B254D;
+    --color-disiplin-aksi: #023E82;
+    --color-disiplin-terang: #B6CDFF;
+    --color-disiplin-langit: #ECF0FF;
+
+    /* Aksen Emas */
+    --color-disiplin-emas: #FEBB30;
+    --color-emas: #FEBB30;
+    --color-emas-gelap: #7D5800;
+    --color-emas-teks: #6D4C00;
+    --color-emas-muda: #FFDEA8;
+
+    /* >>> TAMBAHAN WAJIB: Alias agar halaman Admin & CRUD otomatis jadi Biru Akademik <<< */
+    --color-zamrud: #29569B;
+    --color-zamrud-dark: #0B254D;
+    --color-zamrud-light: #023E82;
+    --color-zamrud-soft: #DFE2EE;
+    --color-emas-dark: #7D5800;
+    --color-emas-light: #FFDEA8;
+    --color-emas-soft: #FFF8E7;
+
+    /* Permukaan & Teks */
+    --color-disiplin-kanvas: #F9F9FF;
+    --color-disiplin-input: #F3F3FA;
+    --color-disiplin-garis: #C3C6D2;
+    --color-disiplin-teks: #1A1C20;
+    --color-disiplin-subteks: #434751;
+
+    /* Status & Lencana Semantik Dashboard */
+    --color-status-info-bg: #DFE2EE;
+    --color-status-info-teks: #023E82;
+
+    --color-status-peringatan-bg: #FFDEA8;
+    --color-status-peringatan-aksen: #7D5800;
+    --color-status-peringatan-teks: #6D4C00;
+
+    --color-status-bahaya-bg: #FFDAD6;
+    --color-status-bahaya-teks: #93000A;
+    --color-status-bahaya-aksen: #BA1A1A;
+}
+
+@layer base {
+    body {
+        @apply bg-disiplin-kanvas font-sans text-disiplin-teks antialiased;
+    }
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background: rgba(254, 187, 48, 0.4);
+    border-radius: 9999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(254, 187, 48, 0.7);
+}
