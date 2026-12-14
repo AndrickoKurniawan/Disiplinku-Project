@@ -4,129 +4,151 @@
     <meta charset="utf-8">
     <title>{{ $judulLaporan }} - {{ $pengaturan->nama_sekolah ?: 'SMP Negeri 2 Sungai Apit' }}</title>
     <style>
+        /* Pengaturan kertas dan margin halaman (urutan: atas kanan bawah kiri) */
         @page {
-            margin: 1.5cm 1.8cm 1.5cm 1.8cm;
+            size: {{ $jenis === 'absensi_mapel' ? '330mm 215mm' : '215mm 330mm' }};
+            /* Urutan: atas kanan bawah kiri */
+            margin: {{ $jenis === 'absensi_mapel' ? '1.2cm 1.5cm 1.5cm 1.5cm' : '1.5cm 2cm 2cm 2.5cm' }};
         }
+
+        @page :first {
+            margin-top: {{ $jenis === 'absensi_mapel' ? '1.2cm' : '1.5cm' }};
+        }
+
+        /* Huruf dan jarak baris dasar seluruh isi dokumen */
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 10pt;
+            /* 1 spasi = 10pt x 1.35 = 13.5pt (sekitar 4.8mm) */
             line-height: 1.35;
             color: #000000;
             margin: 0;
             padding: 0;
         }
+
+        /* Menyatukan garis antar sel tabel agar tidak dobel */
         table {
             border-collapse: collapse;
             width: 100%;
         }
-        .kop-table {
+
+        /* Pembungkus gambar kop surat */
+        .kop-foto-wrapper {
             width: 100%;
-            margin-bottom: 4px;
-        }
-        .kop-logo-cell {
-            width: 72px;
-            vertical-align: middle;
             text-align: center;
+            /* Jarak bawah kop surat ke judul = 13.5pt (1 spasi); atas/kanan/kiri = 0 */
+            margin: 0 0 13.5pt 0;
+            padding: 0;
         }
-        .kop-logo {
-            width: 60px;
+
+        /* Ukuran dan posisi gambar kop surat */
+        .kop-foto-img {
+            /* Lebar 18cm pada mode landscape, 100% area cetak pada mode portrait */
+            width: {{ $jenis === 'absensi_mapel' ? '18cm' : '100%' }};
             height: auto;
+            display: block;
+            /* Posisi tengah horizontal; jika file gambar punya ruang putih bawaan di tepi atas/bawah,
+               bisa diganti misalnya: margin: -0.3cm auto -0.2cm auto; */
+            margin: 0 auto;
         }
-        .kop-text-cell {
-            text-align: center;
-            vertical-align: middle;
-            padding: 0 6px;
-        }
-        .kop-instansi {
-            font-size: 12.5pt;
-            font-weight: bold;
-            letter-spacing: 0.4px;
-            line-height: 1.2;
-        }
-        .kop-dinas {
-            font-size: 12.5pt;
-            font-weight: bold;
-            letter-spacing: 0.4px;
-            line-height: 1.2;
-        }
-        .kop-sekolah {
-            font-size: 15pt;
-            font-weight: bold;
-            letter-spacing: 0.6px;
-            line-height: 1.25;
-            margin-top: 1px;
-        }
-        .kop-alamat {
-            font-size: 9pt;
-            line-height: 1.25;
-            margin-top: 2px;
-        }
-        .kop-kontak {
-            font-size: 8.5pt;
-            line-height: 1.25;
-        }
-        .kop-garis-tebal {
-            border-bottom: 3px solid #000000;
-            margin-top: 4px;
-        }
-        .kop-garis-tipis {
-            border-bottom: 1px solid #000000;
-            margin-top: 2px;
-            margin-bottom: 12px;
-        }
+
+        /* Pembungkus judul laporan */
         .judul-laporan {
             text-align: center;
-            margin-bottom: 10px;
+            /* Atas 0 agar tidak menambah jarak dari kop surat; bawah 13.5pt (1 spasi) ke blok Semester/Cakupan Kelas */
+            margin: 0 0 13.5pt 0;
+            padding: 0;
         }
+
+        /* Teks judul utama laporan */
         .judul-laporan h1 {
             font-size: 12pt;
             font-weight: bold;
             text-transform: uppercase;
             text-decoration: underline;
+            /* Hilangkan margin bawaan tag h1 agar jarak tetap tepat 13.5pt */
             margin: 0;
+            padding: 0;
         }
+
+        /* Tabel informasi Semester / T.A., Cakupan Kelas, Rentang Tanggal, dan Tanggal Cetak */
         .meta-box {
-            margin-bottom: 10px;
+            /* Atas 0 agar jarak dari judul mengikuti margin bawah .judul-laporan; bawah 10px ke tabel data */
+            margin: 0 0 10px 0;
             font-size: 9.5pt;
         }
         .meta-box td {
+            /* Ruang dalam tiap sel metadata (atas-bawah 1px, kiri-kanan 4px) */
             padding: 1px 4px;
         }
+
+        /* Baris judul kolom (header) tabel data — format hitam putih, semua rata tengah */
         .tabel-data th {
-            background-color: #0F5132;
-            color: #FFFFFF;
-            border: 1px solid #0F5132;
-            border-bottom: 2px solid #D4AF37;
+            background-color: #FFFFFF; /* Ganti mis. #E5E7EB jika ingin latar abu-abu muda */
+            color: #000000;
+            border: 1px solid #000000;
+            border-bottom: 2px solid #000000; /* Garis bawah header sedikit lebih tebal */
             padding: 5px 6px;
             font-size: 9pt;
-            text-align: left;
+            font-weight: bold;
+            text-align: center !important;
+            vertical-align: middle;
         }
+
+        /* Baris isi tabel data — format hitam putih */
         .tabel-data td {
-            border: 1px solid #888888;
+            background-color: #FFFFFF;
+            color: #000000;
+            border: 1px solid #000000;
             padding: 4px 6px;
             font-size: 9pt;
             vertical-align: top;
         }
+
+        /* Perataan teks bantu untuk kolom tertentu */
         .text-center {
             text-align: center !important;
         }
         .text-right {
             text-align: right !important;
         }
+
+        /* Subjudul bagian A & B pada laporan SP dan Surat Panggilan */
         .subjudul-seksi {
             font-size: 10.5pt;
             font-weight: bold;
-            color: #0F5132;
-            margin: 12px 0 5px 0;
+            color: #000000;
+            margin: 12px 0 5px 0; /* Atas 12px, kanan 0, bawah 5px, kiri 0 */
         }
+
+        /* Tabel pembungkus area tanda tangan */
         .tabel-ttd {
             width: 100%;
-            margin-top: 20px;
-            page-break-inside: avoid;
+            margin-top: 20px; /* Jarak vertikal dari baris terakhir tabel data */
+            page-break-inside: avoid; /* Mencegah blok tanda tangan terpotong antar halaman */
         }
+
+        /* Sel yang mendorong blok tanda tangan mentok ke tepi kanan tabel */
+        .tabel-ttd td.kolom-ttd {
+            width: 100%;
+            padding: 0; /* Tambah padding-right (mis. 1cm) jika ingin digeser sedikit ke kiri */
+            text-align: right;
+            vertical-align: top;
+        }
+
+        /* Isi teks tanda tangan (tetap lurus rata kiri di dalam kotak yang menempel kanan) */
+        .isi-ttd {
+            display: inline-block;
+            text-align: left;
+            white-space: nowrap; /* Mencegah nama/NIP turun ke baris baru */
+        }
+
+        /* Ruang kosong untuk tanda tangan basah dan stempel */
         .ruang-ttd {
             height: 56px;
         }
+
+        /* Nama pejabat bergaris bawah tebal */
         .nama-pejabat {
             font-weight: bold;
             text-decoration: underline;
@@ -178,18 +200,18 @@
             <thead>
                 <tr>
                     <th class="text-center" style="width: 28px;">No.</th>
-                    <th style="width: 48px;">Kelas</th>
-                    <th style="width: 72px;">NIS</th>
-                    <th>Nama Siswa</th>
+                    <th class="text-center" style="width: 48px;">Kelas</th>
+                    <th class="text-center" style="width: 72px;">NIS</th>
+                    <th class="text-center">Nama Siswa</th>
                     <th class="text-center" style="width: 26px;">L/P</th>
-                    <th>Mata Pelajaran</th>
-                    <th>Guru Pengampu</th>
+                    <th class="text-center">Mata Pelajaran</th>
+                    <th class="text-center">Guru Pengampu</th>
                     <th class="text-center" style="width: 36px;">Sesi</th>
                     <th class="text-center" style="width: 36px;">Hadir</th>
                     <th class="text-center" style="width: 28px;">S</th>
                     <th class="text-center" style="width: 28px;">I</th>
                     <th class="text-center" style="width: 28px;">A</th>
-                    <th class="text-right" style="width: 52px;">% Hadir</th>
+                    <th class="text-center" style="width: 52px;">% Hadir</th>
                 </tr>
             </thead>
             <tbody>
@@ -221,14 +243,14 @@
             <thead>
                 <tr>
                     <th class="text-center" style="width: 28px;">No.</th>
-                    <th style="width: 48px;">Kelas</th>
-                    <th style="width: 78px;">NIS</th>
-                    <th>Nama Peserta Didik</th>
+                    <th class="text-center" style="width: 48px;">Kelas</th>
+                    <th class="text-center" style="width: 78px;">NIS</th>
+                    <th class="text-center">Nama Peserta Didik</th>
                     <th class="text-center" style="width: 28px;">L/P</th>
                     <th class="text-center" style="width: 54px;">Kasus</th>
                     <th class="text-center" style="width: 68px;">Total Poin</th>
                     <th class="text-center" style="width: 56px;">Sisa Poin</th>
-                    <th style="width: 110px;">Status Kedisiplinan</th>
+                    <th class="text-center" style="width: 110px;">Status Kedisiplinan</th>
                 </tr>
             </thead>
             <tbody>
@@ -265,13 +287,13 @@
             <thead>
                 <tr>
                     <th class="text-center" style="width: 26px;">No.</th>
-                    <th style="width: 118px;">Nomor Surat</th>
+                    <th class="text-center" style="width: 118px;">Nomor Surat</th>
                     <th class="text-center" style="width: 64px;">Tanggal</th>
-                    <th>Nama Siswa &amp; NIS</th>
-                    <th style="width: 44px;">Kelas</th>
-                    <th style="width: 64px;">Tingkat</th>
-                    <th>Dasar Penerbitan</th>
-                    <th style="width: 90px;">Status</th>
+                    <th class="text-center">Nama Siswa &amp; NIS</th>
+                    <th class="text-center" style="width: 44px;">Kelas</th>
+                    <th class="text-center" style="width: 64px;">Tingkat</th>
+                    <th class="text-center">Dasar Penerbitan</th>
+                    <th class="text-center" style="width: 90px;">Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -305,13 +327,13 @@
             <thead>
                 <tr>
                     <th class="text-center" style="width: 26px;">No.</th>
-                    <th style="width: 118px;">Nomor Surat</th>
+                    <th class="text-center" style="width: 118px;">Nomor Surat</th>
                     <th class="text-center" style="width: 64px;">Tgl. Surat</th>
-                    <th>Nama Siswa &amp; NIS</th>
-                    <th style="width: 44px;">Kelas</th>
-                    <th style="width: 90px;">Jadwal Pertemuan</th>
-                    <th>Tempat &amp; Keperluan Umum</th>
-                    <th style="width: 82px;">Status</th>
+                    <th class="text-center">Nama Siswa &amp; NIS</th>
+                    <th class="text-center" style="width: 44px;">Kelas</th>
+                    <th class="text-center" style="width: 90px;">Jadwal Pertemuan</th>
+                    <th class="text-center">Tempat &amp; Keperluan Umum</th>
+                    <th class="text-center" style="width: 82px;">Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -337,14 +359,15 @@
 
     <table class="tabel-ttd">
         <tr>
-            <td style="width: 60%;"></td>
-            <td style="width: 40%; text-align: left;">
-                <div>{{ $kotaSurat }}, {{ $tanggalCetakIndo }}</div>
-                <div>Mengetahui,</div>
-                <div>Kepala {{ $namaSekolahFormal }}</div>
-                <div class="ruang-ttd"></div>
-                <div class="nama-pejabat">{{ $namaKepsek }}</div>
-                <div>NIP. {{ $nipKepsek }}</div>
+            <td class="kolom-ttd">
+                <div class="isi-ttd">
+                    <div>{{ $kotaSurat }}, {{ $tanggalCetakIndo }}</div>
+                    <div>Mengetahui,</div>
+                    <div>Kepala {{ $namaSekolahFormal }}</div>
+                    <div class="ruang-ttd"></div>
+                    <div class="nama-pejabat">{{ $namaKepsek }}</div>
+                    <div>NIP. {{ $nipKepsek }}</div>
+                </div>
             </td>
         </tr>
     </table>

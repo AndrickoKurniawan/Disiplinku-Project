@@ -47,17 +47,6 @@ class ForcePasswordChange
                 ]);
         }
 
-        $availableRoles = $user->availableRoles();
-        $activeRole = $request->session()->get('active_role');
-
-        if (! is_string($activeRole) || ! in_array($activeRole, $availableRoles, true)) {
-            $activeRole = in_array($user->role, $availableRoles, true)
-                ? $user->role
-                : ($availableRoles[0] ?? (string) $user->role);
-
-            $request->session()->put('active_role', $activeRole);
-        }
-
         if ($user->wajib_ganti_password && ! $request->routeIs('password.force.*', 'logout')) {
             return redirect()
                 ->route('password.force.edit')

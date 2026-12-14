@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class LogAktivitas extends Model
 {
@@ -27,6 +28,25 @@ class LogAktivitas extends Model
         'user_agent',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $log): void {
+            if (! app()->bound('request')) {
+                return;
+            }
+
+            $currentRequest = request();
+
+            if (blank($log->ip_address)) {
+                $log->ip_address = $currentRequest->ip();
+            }
+
+            if (blank($log->user_agent)) {
+                $log->user_agent = $currentRequest->userAgent();
+            }
+        });
+    }
+
     /**
      * @return array<string, string>
      */
@@ -42,6 +62,133 @@ class LogAktivitas extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Hasilkan ringkasan perangkat (Tipe + OS + Browser/Versi) dari user_agent.
+     */
+    public function ringkasanPerangkat(): ?string
+    {
+        $userAgent = trim((string) $this->user_agent);
+
+        if ($userAgent === '') {
+            return null;
+        }
+
+        $tipe = $this->deteksiTipePerangkat($userAgent);
+        $sistemOperasi = $this->deteksiSistemOperasi($userAgent);
+        $browser = $this->deteksiBrowser($userAgent);
+
+        if ($sistemOperasi === null && $browser === null) {
+            return $tipe.' '.Str::limit($userAgent, 50);
+        }
+
+        return implode(' ', array_filter([$tipe, $sistemOperasi, $browser]));
+    }
+
+    private function deteksiTipePerangkat(string $userAgent): string
+    {
+        if (preg_match('/iPad|Tablet|PlayBook|Silk/i', $userAgent) === 1) {
+            return 'Tablet';
+        }
+
+        if (stripos($userAgent, 'Android') !== false && stripos($userAgent, 'Mobile') === false) {
+            return 'Tablet';
+        }
+
+        if (preg_match('/Mobile|iPhone|iPod|Android|IEMobile|Windows Phone|Opera Mini|BlackBerry|BB10/i', $userAgent) === 1) {
+            return 'Mobile';
+        }
+
+        return 'PC';
+    }
+
+    private function deteksiSistemOperasi(string $userAgent): ?string
+    {
+        if (stripos($userAgent, 'Windows Phone') !== false) {
+            return 'Windows Phone';
+        }
+
+        if (preg_match('/Windows NT|Win64|Win32|Windows/i', $userAgent) === 1) {
+            return 'Windows OS';
+        }
+
+        if (stripos($userAgent, 'Android') !== false) {
+            return 'Android';
+        }
+
+        if (stripos($userAgent, 'iPad') !== false) {
+            return 'iPadOS';
+        }
+
+        if (preg_match('/iPhone|iPod|CPU iPhone OS/i', $userAgent) === 1) {
+            return 'iOS';
+        }
+
+        if (stripos($userAgent, 'CrOS') !== false) {
+            return 'ChromeOS';
+        }
+
+        if (preg_match('/Macintosh|Mac OS X/i', $userAgent) === 1) {
+            return 'macOS';
+        }
+
+        if (preg_match('/Linux|X11/i', $userAgent) === 1) {
+            return 'Linux';
+        }
+
+        return null;
+    }
+
+    private function deteksiBrowser(string $userAgent): ?string
+    {
+        $polaBrowser = [
+            'Edge' => '/\b(?:Edg|EdgA|EdgiOS|Edge)\/([\d.]+)/i',
+            'Opera' => '/\b(?:OPR|OPT|Opera)\/([\d.]+)/i',
+            'Samsung Internet' => '/\bSamsungBrowser\/([\d.]+)/i',
+            'UC Browser' => '/\bUCBrowser\/([\d.]+)/i',
+            'Vivaldi' => '/\bVivaldi\/([\d.]+)/i',
+            'Yandex' => '/\bYaBrowser\/([\d.]+)/i',
+            'Brave' => '/\bBrave\/([\d.]+)/i',
+            'Firefox' => '/\b(?:Firefox|FxiOS)\/([\d.]+)/i',
+            'Chrome' => '/\b(?:Chrome|CriOS|Chromium)\/([\d.]+)/i',
+        ];
+
+        foreach ($polaBrowser as $namaBrowser => $pola) {
+            if (preg_match($pola, $userAgent, $cocok) === 1) {
+                return $namaBrowser.' '.$cocok[1];
+            }
+        }
+
+        if (stripos($userAgent, 'Safari') !== false) {
+            if (preg_match('/\bVersion\/([\d.]+)/i', $userAgent, $cocok) === 1) {
+                return 'Safari '.$cocok[1];
+            }
+
+            if (preg_match('/\bSafari\/([\d.]+)/i', $userAgent, $cocok) === 1) {
+                return 'Safari '.$cocok[1];
+            }
+
+            return 'Safari';
+        }
+
+        if (preg_match('/\bMSIE\s+([\d.]+)/i', $userAgent, $cocok) === 1) {
+            return 'IE '.$cocok[1];
+        }
+
+        if (preg_match('/Trident\/.*?\brv:([\d.]+)/i', $userAgent, $cocok) === 1) {
+            return 'IE '.$cocok[1];
+        }
+
+        if (preg_match('/\bcurl\/([\d.]+)/i', $userAgent, $cocok) === 1) {
+            return 'cURL '.$cocok[1];
+        }
+
+        if (preg_match('/\bPostmanRuntime\/([\d.]+)/i', $userAgent, $cocok) === 1) {
+            return 'Postman '.$cocok[1];
+        }
+
+        return null;
     }
 
     /**

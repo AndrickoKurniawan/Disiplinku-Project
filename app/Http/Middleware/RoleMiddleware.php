@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RoleMiddleware
 {
     /**
-     * Verifikasi status keaktifan akun serta kecocokan session active_role terhadap rute.
+     * Verifikasi status keaktifan akun serta kepemilikan peran simultan terhadap rute.
      *
      * @param  Closure(Request): Response  $next
      */
@@ -47,17 +47,6 @@ class RoleMiddleware
                 ]);
         }
 
-        $availableRoles = $user->availableRoles();
-        $activeRole = $request->session()->get('active_role');
-
-        if (! is_string($activeRole) || ! in_array($activeRole, $availableRoles, true)) {
-            $activeRole = in_array($user->role, $availableRoles, true)
-                ? $user->role
-                : ($availableRoles[0] ?? (string) $user->role);
-
-            $request->session()->put('active_role', $activeRole);
-        }
-
         $allowedRoles = [];
 
         foreach ($roles as $roleGroup) {
@@ -69,10 +58,10 @@ class RoleMiddleware
             }
         }
 
-        if ($allowedRoles !== [] && ! in_array($activeRole, $allowedRoles, true)) {
+        if ($allowedRoles !== [] && ! $user->hasAnyRole($allowedRoles)) {
             abort(
                 403,
-                'Peran aktif Anda saat ini ('.User::labelForRole($activeRole).') tidak memiliki izin untuk mengakses halaman tersebut.'
+                'Akun Anda ('.$user->rolesSummaryLabel(' • ').') tidak memiliki izin untuk mengakses halaman tersebut.'
             );
         }
 

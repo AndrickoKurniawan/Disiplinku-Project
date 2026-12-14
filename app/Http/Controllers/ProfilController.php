@@ -155,7 +155,7 @@ class ProfilController extends Controller
         );
 
         return redirect()
-            ->route(User::dashboardRouteForRole($user->activeRole()))
+            ->route($user->dashboardRoute())
             ->with('success', 'Kata sandi baru berhasil disimpan. Selamat bertugas di Disiplinku.');
     }
 }

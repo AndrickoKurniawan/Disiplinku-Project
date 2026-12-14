@@ -33,7 +33,7 @@ class AdminDataMasterTest extends TestCase
 
     private function sebagaiAdmin(): static
     {
-        return $this->actingAs($this->admin())->withSession(['active_role' => 'admin']);
+        return $this->actingAs($this->admin());
     }
 
     private function buatSemester(string $ta = '2026/2027', string $smt = 'ganjil', bool $aktif = false): Semester
@@ -68,7 +68,7 @@ class AdminDataMasterTest extends TestCase
     {
         $guru = User::factory()->create(['role' => 'guru_mapel', 'aktif' => true, 'wajib_ganti_password' => false]);
 
-        $this->actingAs($guru)->withSession(['active_role' => 'guru_mapel'])
+        $this->actingAs($guru)
             ->get(route('admin.semester.index'))
             ->assertForbidden();
     }
@@ -255,7 +255,7 @@ class AdminDataMasterTest extends TestCase
         $admin = $this->admin();
 
         foreach ($rute as $nama) {
-            $this->actingAs($admin)->withSession(['active_role' => 'admin'])->get(route($nama))->assertOk();
+            $this->actingAs($admin)->get(route($nama))->assertOk();
         }
     }
 }

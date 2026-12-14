@@ -23,7 +23,7 @@
                 name="user_id"
                 label="Pengguna"
                 :value="$userId"
-                :options="$daftarPengguna->mapWithKeys(fn ($u) => [$u->id => $u->nama_lengkap . ' (' . \App\Models\User::labelForRole($u->role) . ')'])->toArray()"
+                :options="$daftarPengguna->mapWithKeys(fn ($u) => [$u->id => $u->nama_lengkap . ' (' . $u->rolesSummaryLabel(' • ') . ')'])->toArray()"
                 placeholder="Semua pengguna"
             />
 
@@ -84,7 +84,7 @@
                     <td>
                         @if ($log->user)
                             <p class="text-xs font-bold text-slate-900">{{ $log->user->nama_lengkap }}</p>
-                            <p class="text-[11px] text-slate-500">{{ \App\Models\User::labelForRole($log->user->role) }}</p>
+                            <p class="text-[11px] text-slate-500">{{ $log->user->rolesSummaryLabel(' • ') }}</p>
                         @else
                             <span class="text-xs font-medium text-slate-500">Sistem Otomatis</span>
                         @endif

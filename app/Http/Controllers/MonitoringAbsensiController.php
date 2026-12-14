@@ -139,12 +139,17 @@ class MonitoringAbsensiController extends Controller
      */
     private function konteksPeran(Request $request): array
     {
-        $isWaliKelas = $request->user()->activeRole() === 'wali_kelas';
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $isWaliKelas = ! $user->hasRole('bk') && $user->hasRole('wali_kelas');
+        $prefixRute = ($request->routeIs('wali-kelas.*') && $user->hasRole('wali_kelas'))
+            ? 'wali-kelas'
+            : ($user->hasRole('bk') ? 'bk' : 'wali-kelas');
 
         return [
             'isWaliKelas' => $isWaliKelas,
-            'prefixRute' => $isWaliKelas ? 'wali-kelas' : 'bk',
-            'labelPeran' => $isWaliKelas ? 'Wali Kelas' : 'Guru BK',
+            'prefixRute' => $prefixRute,
+            'labelPeran' => $user->rolesSummaryLabel(' • '),
         ];
     }
 

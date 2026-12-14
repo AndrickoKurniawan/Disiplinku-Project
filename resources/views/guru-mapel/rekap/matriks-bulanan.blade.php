@@ -13,7 +13,22 @@
 
 @section('content')
     <x-admin.header judul="Matriks Ketidakhadiran Bulanan" subjudul="Agregasi bulanan dari view v_rekap_bulanan_mapel dengan penanda merah otomatis jika kehadiran < {{ $batasHadirMin }}%.">
-        <x-admin.button :href="route('guru-mapel.rekap.index', ['semester_id' => $semesterId, 'pengampu_id' => $pengampuId])" variant="secondary">Kembali ke Rekap Semester</x-admin.button>
+        @if ($pengampuTerpilih)
+            <x-admin.button
+                :href="route('guru-mapel.rekap.matriks.cetak-pdf', ['pengampu_id' => $pengampuTerpilih->id])"
+                target="_blank"
+                rel="noopener"
+                variant="emas">
+                Cetak PDF
+            </x-admin.button>
+            <x-admin.button
+                :href="route('guru-mapel.rekap.matriks.export-excel', ['pengampu_id' => $pengampuTerpilih->id])">
+                Export Excel
+            </x-admin.button>
+        @endif
+        <x-admin.button :href="route('guru-mapel.rekap.index', ['semester_id' => $semesterId, 'pengampu_id' => $pengampuId])" variant="secondary">
+            Kembali ke Rekap Semester
+        </x-admin.button>
     </x-admin.header>
 
     <x-admin.card>

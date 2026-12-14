@@ -32,14 +32,9 @@
                         <p class="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Daftar Kewenangan Peran</p>
                         <div class="mt-2 flex flex-wrap gap-1.5">
                             @foreach ($user->availableRoles() as $roleKode)
-                                @php
-                                    $sedangDipakai = $roleKode === $user->activeRole();
-                                @endphp
-                                <span class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold {{ $sedangDipakai ? 'bg-zamrud text-emas-light' : 'border border-slate-200 bg-slate-50 text-slate-600' }}">
+                                <span class="inline-flex items-center gap-1.5 rounded-lg bg-zamrud px-2.5 py-1 text-xs font-semibold text-emas-light">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emas"></span>
                                     {{ \App\Models\User::labelForRole($roleKode) }}
-                                    @if ($sedangDipakai)
-                                        <span class="text-[10px] text-emas">&bull; Aktif</span>
-                                    @endif
                                 </span>
                             @endforeach
                         </div>

@@ -14,7 +14,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\Auth\RoleSwitcherController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GuruMapel\AbsensiController;
 use App\Http\Controllers\GuruMapel\RekapAbsensiController;
@@ -42,6 +42,14 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+
+    Route::get('/lupa-sandi', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+    Route::post('/lupa-sandi', [PasswordResetController::class, 'sendResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    Route::get('/reset-sandi/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-sandi', [PasswordResetController::class, 'resetPassword'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -53,7 +61,6 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'force.password'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::post('/switch-role', RoleSwitcherController::class)->name('role.switch');
 
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
@@ -144,6 +151,10 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
 
             Route::get('/rekap', [RekapAbsensiController::class, 'index'])->name('rekap.index');
             Route::get('/rekap/matriks-bulanan', [RekapAbsensiController::class, 'matriksBulanan'])->name('rekap.matriks');
+            Route::get('/rekap/matriks-bulanan/cetak-pdf', [RekapAbsensiController::class, 'cetakMatriksPdf'])->name('rekap.matriks.cetak-pdf');
+            Route::get('/rekap/matriks-bulanan/export-excel', [RekapAbsensiController::class, 'exportMatriksExcel'])->name('rekap.matriks.export-excel');
+            Route::get('/rekap/cetak-pdf', [LaporanController::class, 'cetakRekapGuruMapelPdf'])->name('rekap.cetak-pdf');
+            Route::get('/rekap/export-excel', [LaporanController::class, 'exportRekapGuruMapelExcel'])->name('rekap.export-excel');
 
             Route::get('/kasus', [KasusController::class, 'index'])->name('kasus.index');
             Route::get('/kasus/buat', [KasusController::class, 'create'])->name('kasus.create');

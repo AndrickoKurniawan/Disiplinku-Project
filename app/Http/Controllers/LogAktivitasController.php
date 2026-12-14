@@ -14,9 +14,12 @@ class LogAktivitasController extends Controller
      */
     public function index(Request $request): View
     {
-        $activeRole = $request->user()->activeRole();
-        $prefixRute = $activeRole === 'kepala_sekolah' ? 'kepala-sekolah' : 'admin';
-        $labelPeran = User::labelForRole($activeRole);
+        /** @var User $user */
+        $user = $request->user();
+        $prefixRute = ($request->routeIs('kepala-sekolah.*') && $user->hasRole('kepala_sekolah'))
+            ? 'kepala-sekolah'
+            : ($user->hasRole('admin') ? 'admin' : 'kepala-sekolah');
+        $labelPeran = $user->rolesSummaryLabel(' • ');
 
         $userId = $request->integer('user_id');
         $modul = $request->string('modul')->trim()->value();
@@ -29,7 +32,7 @@ class LogAktivitasController extends Controller
         }
 
         $query = LogAktivitas::query()
-            ->with('user')
+            ->with('user.roles')
             ->when($userId > 0, fn ($q) => $q->where('user_id', $userId))
             ->when($modul !== '', fn ($q) => $q->where('modul', $modul))
             ->when($tanggalMulai !== null, fn ($q) => $q->whereDate('created_at', '>=', $tanggalMulai))
@@ -49,6 +52,7 @@ class LogAktivitasController extends Controller
             ->withQueryString();
 
         $daftarPengguna = User::query()
+            ->with('roles')
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'role']);
 

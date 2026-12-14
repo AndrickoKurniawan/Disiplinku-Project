@@ -60,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
                 try {
                     $query = LogAktivitas::query()->with('user')->latest();
 
-                    if ($authUser->activeRole() !== 'admin') {
+                    if (! $authUser->hasRole('admin')) {
                         $query->where('user_id', $authUser->id);
                     }
 

@@ -12,6 +12,10 @@ class PengampuPolicy
      */
     public function manage(User $user, Pengampu $pengampu): bool
     {
+        if (! $user->hasRole('guru_mapel')) {
+            return false;
+        }
+
         if ($user->guru_id === null) {
             return false;
         }

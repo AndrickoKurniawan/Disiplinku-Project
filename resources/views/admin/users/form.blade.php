@@ -15,6 +15,7 @@
 
 @section('content')
     @php($tambahanTerpilih = old('roles_tambahan', $peranTambahan))
+    @php($sedangTertautGuru = filled(old('guru_id', $user->guru_id)))
     <x-admin.card :judul="$mode.' Akun Pengguna'" class="max-w-3xl">
         <form method="POST" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}" class="space-y-4">
             @csrf
@@ -22,8 +23,12 @@
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-admin.select name="guru_id" label="Tautkan ke Data Guru" :value="$user->guru_id" :options="$opsiGuru"
-                    placeholder="— Tidak ditautkan —" hint="Hanya guru yang belum memiliki akun." class="sm:col-span-2" />
-                <x-admin.input name="nama_lengkap" label="Nama Lengkap" :value="$user->nama_lengkap" required class="sm:col-span-2" />
+                    placeholder="— Tidak ditautkan —" hint="Jika ditautkan, nama akun otomatis mengikuti Data Guru." class="sm:col-span-2" />
+
+                <div id="wrapper-nama-lengkap" class="sm:col-span-2 {{ $sedangTertautGuru ? 'hidden' : '' }}">
+                    <x-admin.input name="nama_lengkap" label="Nama Lengkap" :value="$user->nama_lengkap" required />
+                </div>
+
                 <x-admin.input name="username" label="Username" :value="$user->username" required />
                 <x-admin.input name="email" type="email" label="Email" :value="$user->email" />
 
@@ -39,8 +44,8 @@
             </div>
 
             <fieldset class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <legend class="px-2 text-sm font-semibold text-zamrud">Peran Tambahan (Multi-Role)</legend>
-                <p class="mb-3 text-xs text-slate-500">Centang peran lain yang dapat dipilih pengguna melalui Role Switcher.</p>
+                <legend class="px-2 text-sm font-semibold text-zamrud">Peran Tambahan (Multi-Role Simultan)</legend>
+                <p class="mb-3 text-xs text-slate-500">Centang peran tambahan yang aktif secara bersamaan pada akun pengguna ini.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($labelPeran as $kode => $label)
                         <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
@@ -61,4 +66,24 @@
             </div>
         </form>
     </x-admin.card>
+
+    <script>
+        (function () {
+            const selectGuru = document.querySelector('select[name="guru_id"]');
+            const wrapperNama = document.getElementById('wrapper-nama-lengkap');
+            const inputNama = wrapperNama?.querySelector('input[name="nama_lengkap"]');
+
+            if (!selectGuru || !wrapperNama || !inputNama) return;
+
+            const aturTampilanNama = () => {
+                const tertautGuru = selectGuru.value !== '';
+                wrapperNama.classList.toggle('hidden', tertautGuru);
+                inputNama.required = !tertautGuru;
+                inputNama.disabled = tertautGuru;
+            };
+
+            selectGuru.addEventListener('change', aturTampilanNama);
+            aturTampilanNama();
+        })();
+    </script>
 @endsection

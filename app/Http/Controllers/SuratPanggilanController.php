@@ -357,7 +357,7 @@ class SuratPanggilanController extends Controller
             'pengaturan' => $pengaturan,
             'logoKabupatenBase64' => $this->muatLogoBase64($pengaturan->logo_kabupaten_path),
             'logoSekolahBase64' => $this->muatLogoBase64($pengaturan->logo_sekolah_path),
-        ])->setPaper('a4', 'portrait');
+        ])->setPaper([0, 0, 609.45, 935.43], 'portrait');
 
         $namaFile = 'Panggilan-Ortu-'.str_replace(['/', '\\', ' '], '-', $suratPanggilan->nomor_surat).'.pdf';
 
@@ -369,18 +369,21 @@ class SuratPanggilanController extends Controller
     }
 
     /**
-     * @return array{activeRole: string, isWaliKelas: bool, prefixRute: string, labelPeran: string}
+     * @return array{isWaliKelas: bool, prefixRute: string, labelPeran: string}
      */
     private function konteksPeran(Request $request): array
     {
-        $activeRole = $request->user()->activeRole();
-        $isWaliKelas = $activeRole === 'wali_kelas';
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $isWaliKelas = ! $user->hasRole('bk') && $user->hasRole('wali_kelas');
+        $prefixRute = ($request->routeIs('wali-kelas.*') && $user->hasRole('wali_kelas'))
+            ? 'wali-kelas'
+            : ($user->hasRole('bk') ? 'bk' : 'wali-kelas');
 
         return [
-            'activeRole' => $activeRole,
             'isWaliKelas' => $isWaliKelas,
-            'prefixRute' => $isWaliKelas ? 'wali-kelas' : 'bk',
-            'labelPeran' => $isWaliKelas ? 'Wali Kelas' : 'Guru BK',
+            'prefixRute' => $prefixRute,
+            'labelPeran' => $user->rolesSummaryLabel(' • '),
         ];
     }
 
@@ -406,7 +409,7 @@ class SuratPanggilanController extends Controller
     }
 
     /**
-     * @param  array{activeRole: string, isWaliKelas: bool, prefixRute: string, labelPeran: string}  $konteks
+     * @param  array{isWaliKelas: bool, prefixRute: string, labelPeran: string}  $konteks
      */
     private function pastikanBolehAksesKelas(Request $request, ?int $kelasId, array $konteks): void
     {
@@ -438,7 +441,7 @@ class SuratPanggilanController extends Controller
         $pengaturan = PengaturanSekolah::query()->first();
 
         $pilihan = [
-            $user->nama_lengkap.' ('.$user->activeRoleLabel().')',
+            $user->nama_lengkap.' ('.$user->rolesSummaryLabel(' & ').')',
             'Guru BK & Wali Kelas',
             'Guru Bimbingan dan Konseling (BK)',
             'Wali Kelas',

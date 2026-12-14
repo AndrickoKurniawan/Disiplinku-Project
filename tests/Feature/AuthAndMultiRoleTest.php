@@ -2,10 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Guru;
+use App\Models\Kelas;
+use App\Models\Mapel;
+use App\Models\Pengampu;
+use App\Models\Semester;
 use App\Models\User;
 use App\Models\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class AuthAndMultiRoleTest extends TestCase
@@ -40,7 +46,7 @@ class AuthAndMultiRoleTest extends TestCase
 
         $response->assertRedirect(route('guru-mapel.dashboard'));
         $this->assertAuthenticatedAs($user);
-        $this->assertSame('guru_mapel', session('active_role'));
+        $this->assertFalse(session()->has('active_role'));
         $this->assertNotNull($user->fresh()?->terakhir_login);
 
         $this->assertDatabaseHas('log_aktivitas', [
@@ -75,9 +81,48 @@ class AuthAndMultiRoleTest extends TestCase
         ]);
     }
 
-    public function test_multi_role_switcher_mengubah_active_role_dan_membatasi_akses_middleware(): void
+    public function test_multi_role_simultan_memberi_akses_seluruh_peran_tanpa_switch_dan_menolak_peran_lain(): void
     {
+        $guru = Guru::query()->create([
+            'nama_lengkap' => 'Siti Aminah, S.Pd.',
+            'aktif' => true,
+        ]);
+
+        $semester = Semester::query()->create([
+            'tahun_ajaran' => '2026/2027',
+            'semester' => 'ganjil',
+            'nama_semester' => '2026/2027 Ganjil',
+            'tanggal_mulai' => '2026-07-13',
+            'tanggal_selesai' => '2026-12-19',
+            'aktif' => true,
+        ]);
+
+        $kelas = Kelas::query()->create([
+            'tahun_ajaran' => '2026/2027',
+            'tingkat' => 8,
+            'nama_kelas' => 'VIII-A',
+            'wali_kelas_id' => $guru->id,
+            'aktif' => true,
+        ]);
+
+        $mapel = Mapel::query()->create([
+            'kode_mapel' => 'IPA',
+            'nama_mapel' => 'Ilmu Pengetahuan Alam',
+            'aktif' => true,
+        ]);
+
+        Pengampu::query()->create([
+            'semester_id' => $semester->id,
+            'kelas_id' => $kelas->id,
+            'mapel_id' => $mapel->id,
+            'guru_id' => $guru->id,
+            'jam_per_minggu' => 4,
+            'aktif' => true,
+        ]);
+
         $user = User::factory()->create([
+            'guru_id' => $guru->id,
+            'nama_lengkap' => $guru->nama_lengkap,
             'username' => 'multirole_uji',
             'password_hash' => 'password123',
             'role' => 'guru_mapel',
@@ -88,32 +133,39 @@ class AuthAndMultiRoleTest extends TestCase
         UserRole::create(['user_id' => $user->id, 'role' => 'guru_mapel']);
         UserRole::create(['user_id' => $user->id, 'role' => 'wali_kelas']);
 
-        $this->actingAs($user)
-            ->withSession(['active_role' => 'guru_mapel'])
-            ->get(route('wali-kelas.dashboard'))
-            ->assertForbidden();
+        // Helper model User
+        $this->assertEqualsCanonicalizing(['guru_mapel', 'wali_kelas'], $user->availableRoles());
+        $this->assertTrue($user->hasRole('guru_mapel'));
+        $this->assertTrue($user->hasRole('wali_kelas'));
+        $this->assertFalse($user->hasRole('admin'));
+        $this->assertTrue($user->hasAnyRole(['wali_kelas', 'bk']));
+        $this->assertFalse($user->hasAnyRole(['admin', 'kepala_sekolah']));
+        $this->assertSame('wali_kelas', $user->primaryRole());
+        $this->assertSame(['Guru Mata Pelajaran', 'Wali Kelas'], $user->roleLabels());
+        $this->assertSame('Guru Mata Pelajaran & Wali Kelas', $user->rolesSummaryLabel());
 
-        $switchResponse = $this->actingAs($user)
-            ->withSession(['active_role' => 'guru_mapel'])
-            ->post(route('role.switch'), ['role' => 'wali_kelas']);
+        // Fitur switch role telah dihapus
+        $this->assertFalse(Route::has('role.switch'));
+        $this->actingAs($user)->post('/switch-role', ['role' => 'wali_kelas'])->assertNotFound();
 
-        $switchResponse->assertRedirect(route('wali-kelas.dashboard'));
-        $this->assertSame('wali_kelas', session('active_role'));
+        // Rute kedua peran dapat diakses secara simultan tanpa perlu berpindah peran
+        $dashboardResponse = $this->actingAs($user)->get(route('wali-kelas.dashboard'));
+        $dashboardResponse->assertOk();
+        $dashboardResponse->assertSee('Daftar Penugasan Mengajar Semester Aktif');
+        $dashboardResponse->assertSee('Rombongan Belajar Kelas Binaan');
+        $dashboardResponse->assertSee('Peran Akun');
+        $dashboardResponse->assertDontSee('role-switcher-menu');
+        $dashboardResponse->assertDontSee('Mode Peran Aktif');
 
-        $this->actingAs($user)
-            ->withSession(['active_role' => 'wali_kelas'])
-            ->get(route('wali-kelas.dashboard'))
-            ->assertOk();
+        $this->actingAs($user)->get(route('guru-mapel.dashboard'))->assertOk();
+        $this->actingAs($user)->get(route('guru-mapel.absensi.index'))->assertOk();
+        $this->actingAs($user)->get(route('wali-kelas.monitoring-poin.index'))->assertOk();
 
-        $this->actingAs($user)
-            ->withSession(['active_role' => 'wali_kelas'])
-            ->post(route('role.switch'), ['role' => 'admin'])
-            ->assertForbidden();
-
-        $this->assertDatabaseHas('log_aktivitas', [
-            'user_id' => $user->id,
-            'aksi' => 'SWITCH_ROLE',
-        ]);
+        // Proteksi 403 tetap ketat untuk peran yang tidak dimiliki
+        $this->actingAs($user)->get(route('admin.dashboard'))->assertForbidden();
+        $this->actingAs($user)->get(route('admin.users.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('kepala-sekolah.dashboard'))->assertForbidden();
+        $this->actingAs($user)->get(route('bk.dashboard'))->assertForbidden();
     }
 
     public function test_pengguna_dapat_memperbarui_profil_dan_password_hash(): void
@@ -130,7 +182,6 @@ class AuthAndMultiRoleTest extends TestCase
         UserRole::create(['user_id' => $user->id, 'role' => 'bk']);
 
         $this->actingAs($user)
-            ->withSession(['active_role' => 'bk'])
             ->put(route('profil.update'), [
                 'nama_lengkap' => 'Nama Baru, S.Pd.',
                 'email' => 'baru@smpn2sungaiapit.sch.id',
@@ -140,7 +191,6 @@ class AuthAndMultiRoleTest extends TestCase
         $this->assertSame('Nama Baru, S.Pd.', $user->fresh()?->nama_lengkap);
 
         $this->actingAs($user)
-            ->withSession(['active_role' => 'bk'])
             ->put(route('profil.password.update'), [
                 'current_password' => 'password123',
                 'password' => 'sandibaru2026',

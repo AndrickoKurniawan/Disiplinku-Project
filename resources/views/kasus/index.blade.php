@@ -10,17 +10,27 @@
 @endsection
 
 @section('content')
+    @php
+        $bisaCatatKasus = $konteks['bisaCatatKasus'] ?? true;
+        $bisaTindakLanjut = $konteks['bisaTindakLanjut'] ?? false;
+        $isReadOnly = $konteks['isReadOnly'] ?? false;
+    @endphp
+
     <x-admin.header
         judul="Daftar Kasus & Pelanggaran Siswa"
-        subjudul="Pencatatan kejadian pelanggaran tata tertib, lampiran bukti, dan riwayat tindak lanjut pembinaan.">
-        @if (in_array($konteks['activeRole'], ['admin', 'wali_kelas', 'bk'], true))
+        :subjudul="$isReadOnly
+            ? 'Mode pantau (read-only) untuk Administrator: lihat riwayat kasus, bukti, dan perkembangan pembinaan dari Guru BK / Wali Kelas.'
+            : 'Pencatatan kejadian pelanggaran tata tertib, lampiran bukti, dan riwayat tindak lanjut pembinaan.'">
+        @if ($konteks['bisaMonitoringPoin'])
             <x-admin.button :href="route($konteks['prefixRute'].'.monitoring-poin.index')" variant="emas">
                 Monitoring Poin &amp; Sanksi
             </x-admin.button>
         @endif
-        <x-admin.button :href="route($konteks['prefixRute'].'.kasus.create')">
-            + Catat Pelanggaran Baru
-        </x-admin.button>
+        @if ($bisaCatatKasus)
+            <x-admin.button :href="route($konteks['prefixRute'].'.kasus.create')">
+                + Catat Pelanggaran Baru
+            </x-admin.button>
+        @endif
     </x-admin.header>
 
     <x-admin.card>
@@ -152,7 +162,7 @@
                     </td>
                     <td class="text-right">
                         <x-admin.button :href="route($konteks['prefixRute'].'.kasus.show', $kasus)" size="sm" variant="secondary">
-                            Detail &amp; Tindak Lanjut
+                            {{ $bisaTindakLanjut ? 'Detail & Tindak Lanjut' : 'Lihat Detail' }}
                         </x-admin.button>
                     </td>
                 </tr>

@@ -73,11 +73,6 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         $availableRoles = $user->availableRoles();
-        $initialRole = in_array($user->role, $availableRoles, true)
-            ? $user->role
-            : ($availableRoles[0] ?? $user->role);
-
-        $request->session()->put('active_role', $initialRole);
 
         $user->forceFill([
             'terakhir_login' => now(),
@@ -86,10 +81,10 @@ class AuthController extends Controller
         LogAktivitas::catat(
             aksi: 'LOGIN',
             modul: 'Autentikasi',
-            deskripsi: "Pengguna {$user->nama_lengkap} ({$user->username}) berhasil masuk dengan peran aktif ".User::labelForRole($initialRole).'.',
+            deskripsi: "Pengguna {$user->nama_lengkap} ({$user->username}) berhasil masuk dengan peran ".$user->rolesSummaryLabel(', ').'.',
             tabelReferensi: 'users',
             referensiId: $user->id,
-            dataBaru: ['active_role' => $initialRole],
+            dataBaru: ['roles' => $availableRoles],
             userId: $user->id,
             request: $request,
         );
@@ -100,7 +95,7 @@ class AuthController extends Controller
                 ->with('warning', 'Demi keamanan akun, Anda wajib memperbarui kata sandi bawaan terlebih dahulu.');
         }
 
-        return redirect()->intended(route(User::dashboardRouteForRole($initialRole)));
+        return redirect()->intended(route($user->dashboardRoute()));
     }
 
     /**

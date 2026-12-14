@@ -92,7 +92,7 @@
                 <x-admin.select
                     name="lokasi_kejadian"
                     label="Lokasi Kejadian"
-                    :value="old('lokasi_kejadian', $konteks['activeRole'] === 'guru_mapel' ? 'dalam_kelas' : 'luar_kelas')"
+                    :value="old('lokasi_kejadian', $konteks['defaultLokasi'])"
                     :options="[
                         'dalam_kelas' => 'Dalam Kelas (Jam Pelajaran)',
                         'luar_kelas' => 'Luar Kelas (Lingkungan Sekolah)',
@@ -199,11 +199,16 @@
 @endsection
 
 @push('scripts')
+@php
+    $oldSiswa = old('siswa', [
+        ['siswa_id' => '', 'peran' => 'pelaku', 'catatan' => ''],
+    ]);
+@endphp
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const daftarSiswa = @json($daftarSiswa);
-    const oldSiswa = @json(old('siswa', [['siswa_id' => '', 'peran' => 'pelaku', 'catatan' => '']]));
-
+    const oldSiswa = @json($oldSiswa);
+    
     const selectPasal = document.getElementById('jenis_pelanggaran_id');
     const infoBox = document.getElementById('info-pasal-box');
     const infoKode = document.getElementById('info-kode');

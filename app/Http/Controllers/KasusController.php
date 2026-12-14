@@ -57,7 +57,7 @@ class KasusController extends Controller
                 });
             });
 
-        $this->terapkanPembatasanPeran($query, $request, $konteks);
+        $this->terapkanPembatasanPeran($query, $request);
 
         $daftarKasus = $query
             ->orderByDesc('tanggal_kejadian')
@@ -77,11 +77,15 @@ class KasusController extends Controller
     }
 
     /**
-     * Form pencatatan kejadian pelanggaran baru (multi-siswa & unggah bukti).
+     * Form pencatatan kejadian pelanggaran baru (khusus BK, Wali Kelas, dan Guru Mapel).
      */
     public function create(Request $request): View
     {
         $konteks = $this->konteksPeran($request);
+        if (! $konteks['bisaCatatKasus']) {
+            abort(403, 'Akun Administrator hanya memiliki akses pantau (read-only) pada modul Kasus.');
+        }
+
         $semesterAktif = Semester::query()->where('aktif', true)->first()
             ?? Semester::query()->orderByDesc('tahun_ajaran')->orderByDesc('semester')->first();
 
@@ -136,6 +140,10 @@ class KasusController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $konteks = $this->konteksPeran($request);
+        if (! $konteks['bisaCatatKasus']) {
+            abort(403, 'Akun Administrator hanya memiliki akses pantau (read-only) pada modul Kasus.');
+        }
+
         $semesterAktif = Semester::query()->where('aktif', true)->first()
             ?? Semester::query()->orderByDesc('tahun_ajaran')->orderByDesc('semester')->first();
 
@@ -264,7 +272,7 @@ class KasusController extends Controller
     public function show(Request $request, Kasus $kasus): View
     {
         $konteks = $this->konteksPeran($request);
-        $this->pastikanBolehAksesKasus($request, $kasus, $konteks);
+        $this->pastikanBolehAksesKasus($request, $kasus);
 
         $kasus->load([
             'semester',
@@ -282,21 +290,21 @@ class KasusController extends Controller
         return view('kasus.show', [
             'konteks' => $konteks,
             'kasus' => $kasus,
-            'bisaTindakLanjut' => in_array($konteks['activeRole'], ['wali_kelas', 'bk', 'admin'], true),
+            'bisaTindakLanjut' => $konteks['bisaTindakLanjut'],
         ]);
     }
 
     /**
-     * Tambah catatan tindak lanjut / konseling pada kasus (wali_kelas, bk, admin).
+     * Tambah catatan tindak lanjut / konseling pada kasus (khusus Guru BK & Wali Kelas).
      */
     public function storeTindakLanjut(Request $request, Kasus $kasus): RedirectResponse
     {
         $konteks = $this->konteksPeran($request);
-        if (! in_array($konteks['activeRole'], ['wali_kelas', 'bk', 'admin'], true)) {
-            abort(403, 'Peran aktif Anda tidak berwenang mencatat tindak lanjut kasus.');
+        if (! $konteks['bisaTindakLanjut']) {
+            abort(403, 'Hanya Guru BK dan Wali Kelas yang berwenang mencatat tindak lanjut kasus.');
         }
 
-        $this->pastikanBolehAksesKasus($request, $kasus, $konteks);
+        $this->pastikanBolehAksesKasus($request, $kasus);
 
         $tervalidasi = $request->validate([
             'tanggal_tindakan' => ['required', 'date'],
@@ -356,16 +364,16 @@ class KasusController extends Controller
     }
 
     /**
-     * Perbarui status penyelesaian kasus (wali_kelas, bk, admin).
+     * Perbarui status penyelesaian kasus (khusus Guru BK & Wali Kelas).
      */
     public function updateStatus(Request $request, Kasus $kasus): RedirectResponse
     {
         $konteks = $this->konteksPeran($request);
-        if (! in_array($konteks['activeRole'], ['wali_kelas', 'bk', 'admin'], true)) {
-            abort(403, 'Peran aktif Anda tidak berwenang memperbarui status kasus.');
+        if (! $konteks['bisaTindakLanjut']) {
+            abort(403, 'Hanya Guru BK dan Wali Kelas yang berwenang memperbarui status kasus.');
         }
 
-        $this->pastikanBolehAksesKasus($request, $kasus, $konteks);
+        $this->pastikanBolehAksesKasus($request, $kasus);
 
         $tervalidasi = $request->validate([
             'status' => ['required', Rule::in(['baru', 'diproses', 'selesai', 'dibatalkan'])],
@@ -392,12 +400,16 @@ class KasusController extends Controller
     }
 
     /**
-     * Unggah lampiran bukti tambahan ke kasus yang sudah ada.
+     * Unggah lampiran bukti tambahan ke kasus yang sudah ada (non-Admin read-only).
      */
     public function storeLampiran(Request $request, Kasus $kasus): RedirectResponse
     {
         $konteks = $this->konteksPeran($request);
-        $this->pastikanBolehAksesKasus($request, $kasus, $konteks);
+        if (! $konteks['bisaKelolaLampiran']) {
+            abort(403, 'Akun Administrator hanya memiliki akses pantau (read-only) dan tidak dapat mengunggah lampiran.');
+        }
+
+        $this->pastikanBolehAksesKasus($request, $kasus);
 
         $tervalidasi = $request->validate([
             'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx', 'max:5120'],
@@ -440,8 +452,7 @@ class KasusController extends Controller
      */
     public function previewLampiran(Request $request, Kasus $kasus, LampiranKasus $lampiran): BinaryFileResponse
     {
-        $konteks = $this->konteksPeran($request);
-        $this->pastikanBolehAksesKasus($request, $kasus, $konteks);
+        $this->pastikanBolehAksesKasus($request, $kasus);
         abort_if($lampiran->kasus_id !== $kasus->id, 404);
         abort_unless(Storage::disk('public')->exists($lampiran->file_path), 404, 'Berkas lampiran tidak ditemukan.');
 
@@ -453,8 +464,7 @@ class KasusController extends Controller
      */
     public function downloadLampiran(Request $request, Kasus $kasus, LampiranKasus $lampiran): StreamedResponse
     {
-        $konteks = $this->konteksPeran($request);
-        $this->pastikanBolehAksesKasus($request, $kasus, $konteks);
+        $this->pastikanBolehAksesKasus($request, $kasus);
         abort_if($lampiran->kasus_id !== $kasus->id, 404);
         abort_unless(Storage::disk('public')->exists($lampiran->file_path), 404, 'Berkas lampiran tidak ditemukan.');
 
@@ -462,16 +472,16 @@ class KasusController extends Controller
     }
 
     /**
-     * Hapus lampiran kasus.
+     * Hapus lampiran kasus (hanya Guru BK/Wali Kelas atau pengunggah non-read-only).
      */
     public function destroyLampiran(Request $request, Kasus $kasus, LampiranKasus $lampiran): RedirectResponse
     {
         $konteks = $this->konteksPeran($request);
-        $this->pastikanBolehAksesKasus($request, $kasus, $konteks);
+        $this->pastikanBolehAksesKasus($request, $kasus);
         abort_if($lampiran->kasus_id !== $kasus->id, 404);
 
-        $bolehHapus = in_array($konteks['activeRole'], ['bk', 'admin', 'wali_kelas'], true)
-            || $lampiran->diunggah_oleh === $request->user()->id;
+        $bolehHapus = $konteks['bisaTindakLanjut']
+            || ($konteks['bisaKelolaLampiran'] && (int) $lampiran->diunggah_oleh === (int) $request->user()->id);
         abort_unless($bolehHapus, 403, 'Anda tidak berwenang menghapus lampiran ini.');
 
         $namaFile = $lampiran->nama_file;
@@ -496,89 +506,117 @@ class KasusController extends Controller
     }
 
     /**
-     * Konteks peran aktif pengguna untuk routing dan tampilan dinamis.
+     * Konteks kewenangan multi-role pengguna untuk routing dan tampilan dinamis.
+     * Administrator murni bersifat read-only pada modul Kasus.
      *
-     * @return array{activeRole: string, prefixRute: string, labelPeran: string}
+     * @return array{
+     *     prefixRute: string,
+     *     labelPeran: string,
+     *     bisaCatatKasus: bool,
+     *     bisaTindakLanjut: bool,
+     *     bisaKelolaLampiran: bool,
+     *     bisaMonitoringPoin: bool,
+     *     isReadOnly: bool,
+     *     defaultLokasi: string
+     * }
      */
     private function konteksPeran(Request $request): array
     {
-        $activeRole = $request->user()->activeRole();
+        /** @var User $user */
+        $user = $request->user();
 
-        $prefixRute = match ($activeRole) {
-            'admin' => 'admin',
-            'guru_mapel' => 'guru-mapel',
-            'wali_kelas' => 'wali-kelas',
-            default => 'bk',
+        $prefixRute = match (true) {
+            $request->routeIs('admin.*') && $user->hasRole('admin') => 'admin',
+            $request->routeIs('bk.*') && $user->hasRole('bk') => 'bk',
+            $request->routeIs('wali-kelas.*') && $user->hasRole('wali_kelas') => 'wali-kelas',
+            $user->hasRole('admin') => 'admin',
+            $user->hasRole('bk') => 'bk',
+            $user->hasRole('wali_kelas') => 'wali-kelas',
+            default => 'guru-mapel',
         };
 
+        $bisaTindakLanjut = $user->hasAnyRole(['bk', 'wali_kelas']);
+        $bisaCatatKasus = $user->hasAnyRole(['bk', 'wali_kelas', 'guru_mapel']);
+        $bisaKelolaLampiran = $bisaTindakLanjut || $bisaCatatKasus;
+        $bisaMonitoringPoin = $user->hasAnyRole(['admin', 'bk', 'wali_kelas']);
+        $isReadOnly = ! $bisaTindakLanjut && ! $bisaCatatKasus;
+
         return [
-            'activeRole' => $activeRole,
             'prefixRute' => $prefixRute,
-            'labelPeran' => User::labelForRole($activeRole),
+            'labelPeran' => $user->rolesSummaryLabel(' • '),
+            'bisaCatatKasus' => $bisaCatatKasus,
+            'bisaTindakLanjut' => $bisaTindakLanjut,
+            'bisaKelolaLampiran' => $bisaKelolaLampiran,
+            'bisaMonitoringPoin' => $bisaMonitoringPoin,
+            'isReadOnly' => $isReadOnly,
+            'defaultLokasi' => ($user->hasRole('guru_mapel') && ! $user->hasRole('bk')) ? 'dalam_kelas' : 'luar_kelas',
         ];
     }
 
     /**
-     * Terapkan filter pembatasan akses data kasus berdasarkan peran aktif.
+     * Terapkan filter pembatasan akses data kasus berdasarkan cakupan terluas seluruh peran pengguna.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<Kasus>  $query
-     * @param  array{activeRole: string, prefixRute: string, labelPeran: string}  $konteks
      */
-    private function terapkanPembatasanPeran($query, Request $request, array $konteks): void
+    private function terapkanPembatasanPeran($query, Request $request): void
     {
+        /** @var User $user */
         $user = $request->user();
 
-        if ($konteks['activeRole'] === 'wali_kelas') {
-            $kelasIds = Kelas::query()
-                ->where('wali_kelas_id', $user->guru_id)
-                ->pluck('id')
-                ->all();
-
-            $query->where(function ($sub) use ($user, $kelasIds): void {
-                $sub->where('dilaporkan_oleh', $user->id);
-                if (! empty($kelasIds)) {
-                    $sub->orWhereHas('kasusSiswa', fn ($ks) => $ks->whereIn('kelas_id', $kelasIds));
-                }
-            });
-        } elseif ($konteks['activeRole'] === 'guru_mapel') {
-            $query->where(function ($sub) use ($user): void {
-                $sub->where('dilaporkan_oleh', $user->id);
-                if ($user->guru_id) {
-                    $sub->orWhereHas('pengampu', fn ($pg) => $pg->where('guru_id', $user->guru_id));
-                }
-            });
-        }
-    }
-
-    /**
-     * Pastikan pengguna berhak mengakses detail kasus tertentu.
-     *
-     * @param  array{activeRole: string, prefixRute: string, labelPeran: string}  $konteks
-     */
-    private function pastikanBolehAksesKasus(Request $request, Kasus $kasus, array $konteks): void
-    {
-        if (in_array($konteks['activeRole'], ['admin', 'bk'], true)) {
+        if ($user->hasAnyRole(['admin', 'bk'])) {
             return;
         }
 
+        $kelasIds = ($user->hasRole('wali_kelas') && $user->guru_id)
+            ? Kelas::query()
+                ->where('wali_kelas_id', $user->guru_id)
+                ->pluck('id')
+                ->all()
+            : [];
+
+        $punyaGuruMapel = $user->hasRole('guru_mapel') && $user->guru_id !== null;
+
+        $query->where(function ($sub) use ($user, $kelasIds, $punyaGuruMapel): void {
+            $sub->where('dilaporkan_oleh', $user->id);
+
+            if (! empty($kelasIds)) {
+                $sub->orWhereHas('kasusSiswa', fn ($ks) => $ks->whereIn('kelas_id', $kelasIds));
+            }
+
+            if ($punyaGuruMapel) {
+                $sub->orWhereHas('pengampu', fn ($pg) => $pg->where('guru_id', $user->guru_id));
+            }
+        });
+    }
+
+    /**
+     * Pastikan pengguna berhak mengakses detail kasus tertentu sesuai cakupan terluas perannya.
+     */
+    private function pastikanBolehAksesKasus(Request $request, Kasus $kasus): void
+    {
+        /** @var User $user */
         $user = $request->user();
+
+        if ($user->hasAnyRole(['admin', 'bk'])) {
+            return;
+        }
+
         if ((int) $kasus->dilaporkan_oleh === (int) $user->id) {
             return;
         }
 
-        if ($konteks['activeRole'] === 'wali_kelas' && $user->guru_id) {
+        if ($user->hasRole('wali_kelas') && $user->guru_id) {
             $kelasIds = Kelas::query()
                 ->where('wali_kelas_id', $user->guru_id)
                 ->pluck('id')
                 ->all();
 
-            $adaDiKelasBinaan = $kasus->kasusSiswa()->whereIn('kelas_id', $kelasIds)->exists();
-            if ($adaDiKelasBinaan) {
+            if (! empty($kelasIds) && $kasus->kasusSiswa()->whereIn('kelas_id', $kelasIds)->exists()) {
                 return;
             }
         }
 
-        if ($konteks['activeRole'] === 'guru_mapel' && $user->guru_id && $kasus->pengampu_id) {
+        if ($user->hasRole('guru_mapel') && $user->guru_id && $kasus->pengampu_id) {
             if ((int) $kasus->pengampu?->guru_id === (int) $user->guru_id) {
                 return;
             }

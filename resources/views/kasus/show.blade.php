@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Kasus ' . $kasus->kode_kasus)
-@section('page_title', 'Detail Kasus & Tindak Lanjut')
+@section('page_title', $bisaTindakLanjut ? 'Detail Kasus & Tindak Lanjut' : 'Detail Kasus Pelanggaran')
 
 @section('breadcrumb')
     <a href="{{ route($konteks['prefixRute'].'.dashboard') }}" class="hover:text-zamrud">{{ $konteks['labelPeran'] }}</a>
@@ -13,6 +13,9 @@
 
 @section('content')
     @php
+        $bisaKelolaLampiran = $konteks['bisaKelolaLampiran'] ?? $bisaTindakLanjut;
+        $isReadOnly = $konteks['isReadOnly'] ?? false;
+
         $warnaStatus = match ($kasus->status) {
             'selesai' => 'hijau',
             'diproses' => 'emas',
@@ -25,11 +28,19 @@
             'sedang' => 'emas',
             default => 'hijau',
         };
+
+        $namaPelapor = $kasus->pelapor?->nama_lengkap ?: ($kasus->pelapor?->name ?: '-');
+        $namaPenangan = $kasus->penangan?->nama_lengkap ?: ($kasus->penangan?->name ?: 'Belum ditangani');
     @endphp
 
     <x-admin.header
         :judul="'Kasus ' . $kasus->kode_kasus"
         :subjudul="($kasus->jenisPelanggaran?->kode ?? '-') . ' — ' . ($kasus->jenisPelanggaran?->nama_jenis ?? '-')">
+        @if ($isReadOnly)
+            <x-admin.badge warna="slate" class="px-3 py-1 text-xs">
+                Mode Pantau (Read-Only)
+            </x-admin.badge>
+        @endif
         <x-admin.badge :warna="$warnaStatus" class="px-3 py-1 text-xs">
             Status: {{ ucfirst($kasus->status) }}
         </x-admin.badge>
@@ -39,11 +50,11 @@
     </x-admin.header>
 
     <div class="grid gap-6 lg:grid-cols-3">
-        {{-- Kolom Kiri & Tengah (2/3): Informasi Kasus, Siswa Terlibat, Lampiran & Tindak Lanjut --}}
+        {{-- Kolom Kiri & Tengah (2/3): Informasi Kasus, Siswa Terlibat & Tindak Lanjut --}}
         <div class="space-y-6 lg:col-span-2">
             {{-- Informasi Kejadian & Pasal --}}
-            <x-admin.card judul="Informasi Kejadian &amp; Pasal Pelanggaran">
-                <div class="grid gap-4 sm:grid-cols-2 text-sm">
+            <x-admin.card judul="Informasi Kejadian & Pasal Pelanggaran">
+                <div class="grid gap-4 text-sm sm:grid-cols-2">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 uppercase">Tanggal &amp; Waktu Kejadian</p>
                         <p class="mt-1 font-medium text-slate-800">
@@ -64,11 +75,11 @@
                     </div>
                     <div>
                         <p class="text-xs font-semibold text-slate-500 uppercase">Pelapor</p>
-                        <p class="mt-1 font-medium text-slate-800">{{ $kasus->pelapor?->name ?? '-' }}</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ $namaPelapor }}</p>
                     </div>
                     <div>
                         <p class="text-xs font-semibold text-slate-500 uppercase">Penangan Terakhir</p>
-                        <p class="mt-1 font-medium text-slate-800">{{ $kasus->penangan?->name ?? 'Belum ditangani' }}</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ $namaPenangan }}</p>
                     </div>
                     @if ($kasus->pengampu)
                         <div class="sm:col-span-2">
@@ -111,15 +122,15 @@
             </x-admin.card>
 
             {{-- Daftar Siswa Terlibat --}}
-            <x-admin.card judul="Siswa Terlibat &amp; Poin Dikenakan">
+            <x-admin.card judul="Siswa Terlibat & Poin Dikenakan">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
                             <tr>
                                 <th class="pb-2 pr-3">Siswa</th>
-                                <th class="pb-2 px-3">Kelas</th>
-                                <th class="pb-2 px-3">Peran</th>
-                                <th class="pb-2 px-3 text-center">Poin</th>
+                                <th class="px-3 pb-2">Kelas</th>
+                                <th class="px-3 pb-2">Peran</th>
+                                <th class="px-3 pb-2 text-center">Poin</th>
                                 <th class="pb-2 pl-3">Catatan</th>
                             </tr>
                         </thead>
@@ -130,13 +141,13 @@
                                         <p class="font-semibold text-slate-800">{{ $ks->siswa?->nama_siswa }}</p>
                                         <p class="font-mono text-[11px] text-slate-500">NIS {{ $ks->siswa?->nis }}</p>
                                     </td>
-                                    <td class="py-2.5 px-3 text-xs text-slate-700">{{ $ks->kelas?->nama_kelas ?? '-' }}</td>
-                                    <td class="py-2.5 px-3">
+                                    <td class="px-3 py-2.5 text-xs text-slate-700">{{ $ks->kelas?->nama_kelas ?? '-' }}</td>
+                                    <td class="px-3 py-2.5">
                                         <x-admin.badge :warna="in_array($ks->peran, ['pelaku', 'provokator', 'terlibat'], true) ? 'emas' : 'slate'">
                                             {{ ucfirst($ks->peran) }}
                                         </x-admin.badge>
                                     </td>
-                                    <td class="py-2.5 px-3 text-center">
+                                    <td class="px-3 py-2.5 text-center">
                                         @if ($ks->poin_dikenakan > 0)
                                             <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
                                                 +{{ $ks->poin_dikenakan }}
@@ -154,19 +165,22 @@
             </x-admin.card>
 
             {{-- Riwayat Tindak Lanjut (Pembinaan & Konseling BK) --}}
-            <x-admin.card judul="Riwayat Tindak Lanjut &amp; Konseling">
+            <x-admin.card judul="Riwayat Tindak Lanjut & Konseling">
                 @if ($kasus->tindakLanjut->isEmpty())
                     <p class="py-4 text-center text-sm text-slate-500">Belum ada catatan tindak lanjut atau konseling untuk kasus ini.</p>
                 @else
                     <div class="space-y-4">
                         @foreach ($kasus->tindakLanjut as $tl)
+                            @php
+                                $namaPenanganTl = $tl->penangan?->nama_lengkap ?: ($tl->penangan?->name ?: '-');
+                            @endphp
                             <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
                                         <x-admin.badge warna="hijau">{{ str_replace('_', ' ', ucfirst($tl->jenis_tindakan)) }}</x-admin.badge>
                                         <span class="text-xs font-semibold text-slate-700">{{ $tl->tanggal_tindakan?->translatedFormat('d M Y') }}</span>
                                     </div>
-                                    <span class="text-xs text-slate-500">Oleh: {{ $tl->penangan?->name ?? '-' }}</span>
+                                    <span class="text-xs text-slate-500">Oleh: {{ $namaPenanganTl }}</span>
                                 </div>
                                 <p class="mt-2 whitespace-pre-line text-sm text-slate-800">{{ $tl->uraian_tindakan }}</p>
                                 @if ($tl->hasil_tindakan)
@@ -250,7 +264,7 @@
                                     'dibatalkan' => 'Dibatalkan',
                                 ]"
                             />
-                            <div class="sm:col-span-2 flex justify-end">
+                            <div class="flex justify-end sm:col-span-2">
                                 <x-admin.button type="submit">Simpan Tindak Lanjut</x-admin.button>
                             </div>
                         </form>
@@ -259,7 +273,7 @@
             </x-admin.card>
         </div>
 
-        {{-- Kolom Kanan (1/3): Pembaruan Status & Lampiran Bukti --}}
+        {{-- Kolom Kanan (1/3): Status / Info Read-Only & Lampiran Bukti --}}
         <div class="space-y-6">
             @if ($bisaTindakLanjut)
                 <x-admin.card judul="Status Penyelesaian Kasus">
@@ -283,9 +297,21 @@
                         </x-admin.button>
                     </form>
                 </x-admin.card>
+            @elseif ($isReadOnly)
+                <x-admin.card judul="Status & Wewenang Akses">
+                    <div class="space-y-2.5 text-xs text-slate-600">
+                        <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+                            <span class="font-medium text-slate-500">Status Saat Ini</span>
+                            <x-admin.badge :warna="$warnaStatus">{{ ucfirst($kasus->status) }}</x-admin.badge>
+                        </div>
+                        <p class="leading-relaxed">
+                            Akun <strong>Administrator</strong> berada pada mode pantau (<em>read-only</em>). Perubahan status kasus, pencatatan tindak lanjut, dan pengelolaan lampiran bukti dilakukan oleh <strong>Guru BK</strong> atau <strong>Wali Kelas</strong>.
+                        </p>
+                    </div>
+                </x-admin.card>
             @endif
 
-            <x-admin.card judul="Lampiran Bukti &amp; Dokumen">
+            <x-admin.card judul="Lampiran Bukti & Dokumen">
                 @if ($kasus->lampiran->isEmpty())
                     <p class="py-3 text-center text-xs text-slate-500">Belum ada lampiran bukti diunggah.</p>
                 @else
@@ -318,7 +344,7 @@
                                        class="rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
                                         Unduh
                                     </a>
-                                    @if ($bisaTindakLanjut || $lampiran->diunggah_oleh === auth()->id())
+                                    @if ($bisaTindakLanjut || ($bisaKelolaLampiran && (int) $lampiran->diunggah_oleh === (int) auth()->id()))
                                         <form method="POST" action="{{ route($konteks['prefixRute'].'.kasus.lampiran.destroy', [$kasus, $lampiran]) }}"
                                               onsubmit="return confirm('Hapus lampiran ini?')" class="inline">
                                             @csrf
@@ -334,36 +360,38 @@
                     </ul>
                 @endif
 
-                <div class="mt-4 border-t border-slate-200 pt-4">
-                    <h4 class="text-xs font-bold text-slate-700">Unggah Lampiran Tambahan</h4>
-                    <form method="POST" action="{{ route($konteks['prefixRute'].'.kasus.lampiran.store', $kasus) }}" enctype="multipart/form-data" class="mt-2.5 space-y-2.5">
-                        @csrf
-                        <x-admin.select
-                            name="jenis_lampiran"
-                            label="Jenis Lampiran"
-                            value="bukti_kejadian"
-                            :options="[
-                                'bukti_kejadian' => 'Bukti Kejadian',
-                                'berita_acara' => 'Berita Acara',
-                                'surat_perjanjian' => 'Surat Perjanjian',
-                                'surat_perjanjian_bermaterai' => 'Surat Perjanjian Bermaterai',
-                                'lainnya' => 'Lainnya',
-                            ]"
-                            required
-                        />
-                        <x-admin.input
-                            name="keterangan"
-                            label="Keterangan (Opsional)"
-                            placeholder="Catatan berkas..."
-                        />
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-slate-700">Pilih File (Maks 5 MB)</label>
-                            <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
-                                   class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 file:mr-2 file:rounded file:border-0 file:bg-zamrud-soft file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-zamrud">
-                        </div>
-                        <x-admin.button type="submit" size="sm" class="w-full">Unggah Lampiran</x-admin.button>
-                    </form>
-                </div>
+                @if ($bisaKelolaLampiran)
+                    <div class="mt-4 border-t border-slate-200 pt-4">
+                        <h4 class="text-xs font-bold text-slate-700">Unggah Lampiran Tambahan</h4>
+                        <form method="POST" action="{{ route($konteks['prefixRute'].'.kasus.lampiran.store', $kasus) }}" enctype="multipart/form-data" class="mt-2.5 space-y-2.5">
+                            @csrf
+                            <x-admin.select
+                                name="jenis_lampiran"
+                                label="Jenis Lampiran"
+                                value="bukti_kejadian"
+                                :options="[
+                                    'bukti_kejadian' => 'Bukti Kejadian',
+                                    'berita_acara' => 'Berita Acara',
+                                    'surat_perjanjian' => 'Surat Perjanjian',
+                                    'surat_perjanjian_bermaterai' => 'Surat Perjanjian Bermaterai',
+                                    'lainnya' => 'Lainnya',
+                                ]"
+                                required
+                            />
+                            <x-admin.input
+                                name="keterangan"
+                                label="Keterangan (Opsional)"
+                                placeholder="Catatan berkas..."
+                            />
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700">Pilih File (Maks 5 MB)</label>
+                                <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
+                                       class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 file:mr-2 file:rounded file:border-0 file:bg-zamrud-soft file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-zamrud">
+                            </div>
+                            <x-admin.button type="submit" size="sm" class="w-full">Unggah Lampiran</x-admin.button>
+                        </form>
+                    </div>
+                @endif
             </x-admin.card>
         </div>
     </div>

@@ -28,6 +28,19 @@ class User extends Authenticatable
     ];
 
     /**
+     * Urutan prioritas peran dari cakupan tertinggi ke spesifik.
+     *
+     * @var array<int, string>
+     */
+    public const ROLE_PRIORITY = [
+        'admin',
+        'kepala_sekolah',
+        'bk',
+        'wali_kelas',
+        'guru_mapel',
+    ];
+
+    /**
      * Pemetaan kode peran ke nama rute dashboard masing-masing peran.
      *
      * @var array<string, string>
@@ -94,7 +107,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Daftar seluruh role unik yang dimiliki user (role utama + user_roles).
+     * Daftar seluruh kode peran unik yang dimiliki user (role utama + user_roles).
      *
      * @return array<int, string>
      */
@@ -110,47 +123,72 @@ class User extends Authenticatable
     }
 
     /**
-     * Periksa apakah user memiliki salah satu role yang diberikan.
-     *
-     * @param  string|array<int, string>  $roles
+     * Periksa apakah user memiliki satu peran tertentu.
      */
-    public function hasRole(string|array $roles): bool
+    public function hasRole(string $role): bool
     {
-        $targetRoles = is_array($roles) ? $roles : [$roles];
-
-        return count(array_intersect($targetRoles, $this->availableRoles())) > 0;
-    }
-
-    public function hasMultipleRoles(): bool
-    {
-        return count($this->availableRoles()) > 1;
+        return in_array($role, $this->availableRoles(), true);
     }
 
     /**
-     * Ambil nama peran yang sedang aktif pada sesi pengguna saat ini.
+     * Periksa apakah user memiliki minimal satu dari daftar peran yang diberikan.
+     *
+     * @param  array<int, string>  $roles
      */
-    public function activeRole(): string
+    public function hasAnyRole(array $roles): bool
+    {
+        return count(array_intersect($roles, $this->availableRoles())) > 0;
+    }
+
+    /**
+     * Tentukan peran prioritas tertinggi yang dimiliki user untuk rute/label default.
+     */
+    public function primaryRole(): string
     {
         $available = $this->availableRoles();
-        $sessionRole = app()->bound('session') ? session('active_role') : null;
 
-        if (is_string($sessionRole) && in_array($sessionRole, $available, true)) {
-            return $sessionRole;
+        foreach (self::ROLE_PRIORITY as $priorityRole) {
+            if (in_array($priorityRole, $available, true)) {
+                return $priorityRole;
+            }
         }
 
-        if (in_array($this->role, $available, true)) {
-            return $this->role;
-        }
-
-        return $available[0] ?? (string) $this->role;
+        return $available[0] ?? ((string) $this->role !== '' ? (string) $this->role : 'guru_mapel');
     }
 
     /**
-     * Ambil label Bahasa Indonesia dari peran aktif pengguna saat ini.
+     * Daftar seluruh label Bahasa Indonesia untuk peran yang dimiliki user.
+     *
+     * @return array<int, string>
      */
-    public function activeRoleLabel(): string
+    public function roleLabels(): array
     {
-        return self::labelForRole($this->activeRole());
+        return array_map(
+            fn (string $role): string => self::labelForRole($role),
+            $this->availableRoles()
+        );
+    }
+
+    /**
+     * Ringkasan gabungan seluruh label peran milik user (misal: "Guru Mata Pelajaran & Wali Kelas").
+     */
+    public function rolesSummaryLabel(string $separator = ' & '): string
+    {
+        $labels = $this->roleLabels();
+
+        if ($labels === []) {
+            return 'Pengguna';
+        }
+
+        return implode($separator, $labels);
+    }
+
+    /**
+     * Nama rute dashboard default berdasarkan peran prioritas tertinggi user.
+     */
+    public function dashboardRoute(): string
+    {
+        return self::dashboardRouteForRole($this->primaryRole());
     }
 
     /**

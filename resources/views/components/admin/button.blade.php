@@ -8,8 +8,8 @@
         'danger' => 'border border-red-200 bg-white text-red-600 hover:bg-red-50 focus:ring-red-200',
         'ghost' => 'text-zamrud hover:bg-zamrud-soft focus:ring-zamrud/20',
     ][$variant] ?? '';
-    $ukuran = $size === 'sm' ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2 text-sm';
-    $kelas = "inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold shadow-xs transition focus:outline-none focus:ring-2 {$varian} {$ukuran}";
+    $ukuran = $size === 'sm' ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm sm:px-4';
+    $kelas = "inline-flex max-w-full items-center justify-center gap-1.5 rounded-lg font-semibold shadow-xs transition focus:outline-none focus:ring-2 {$varian} {$ukuran}";
 @endphp
 
 @if ($href)

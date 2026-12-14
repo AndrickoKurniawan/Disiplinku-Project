@@ -29,20 +29,15 @@
 
         <div class="space-y-4 px-6 py-6">
             <p class="text-sm leading-relaxed text-slate-600">
-                {{ $exception->getMessage() ?: 'Peran aktif Anda saat ini tidak memiliki kewenangan untuk membuka halaman atau menjalankan tindakan tersebut.' }}
+                {{ $exception->getMessage() ?: 'Akun Anda tidak memiliki kewenangan untuk membuka halaman atau menjalankan tindakan tersebut.' }}
             </p>
 
             @if ($authUser)
                 <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
                     <p>
-                        Peran aktif sesi Anda saat ini:
-                        <strong class="font-bold text-zamrud">{{ $authUser->activeRoleLabel() }}</strong>
+                        Peran akun Anda:
+                        <strong class="font-bold text-zamrud">{{ $authUser->rolesSummaryLabel(' • ') }}</strong>
                     </p>
-                    @if ($authUser->hasMultipleRoles())
-                        <p class="mt-1 text-slate-500">
-                            Anda memiliki lebih dari satu peran. Gunakan menu <strong>Peran</strong> pada bilah atas dashboard apabila ingin berpindah kewenangan.
-                        </p>
-                    @endif
                 </div>
             @endif
 

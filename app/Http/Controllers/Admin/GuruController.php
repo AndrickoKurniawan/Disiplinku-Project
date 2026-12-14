@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Guru;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -58,7 +59,17 @@ class GuruController extends Controller
     public function update(Request $request, Guru $guru): RedirectResponse
     {
         $lama = $guru->toArray();
-        $guru->update($this->validasi($request, $guru));
+        $data = $this->validasi($request, $guru);
+
+        DB::transaction(function () use ($guru, $data): void {
+            $guru->update($data);
+
+            if ($guru->user !== null && $guru->user->nama_lengkap !== $guru->nama_lengkap) {
+                $guru->user->update([
+                    'nama_lengkap' => $guru->nama_lengkap,
+                ]);
+            }
+        });
 
         $this->catat('UBAH', self::MODUL, "Mengubah data guru {$guru->nama_lengkap}.", $guru, $lama, $guru->fresh()->toArray());
 

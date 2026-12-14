@@ -54,7 +54,11 @@ class DashboardAnalitikService
             ];
         }
 
-        if (($kelasIds !== null && empty($kelasIds)) || ($pengampuIds !== null && empty($pengampuIds))) {
+        $dibatasiCakupan = $kelasIds !== null || $pengampuIds !== null;
+        $punyaKelas = ! empty($kelasIds);
+        $punyaPengampu = ! empty($pengampuIds);
+
+        if ($dibatasiCakupan && ! $punyaKelas && ! $punyaPengampu) {
             return [
                 'daftar' => collect(),
                 'total_baris' => 0,
@@ -66,8 +70,18 @@ class DashboardAnalitikService
             ->where('semester_id', $semesterId)
             ->where('total_pertemuan', '>', 0)
             ->where('persentase_hadir', '<', $batasHadirMin)
-            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
-            ->when($pengampuIds !== null, fn ($q) => $q->whereIn('pengampu_id', $pengampuIds));
+            ->when($dibatasiCakupan, function ($q) use ($punyaKelas, $kelasIds, $punyaPengampu, $pengampuIds): void {
+                $q->where(function ($sub) use ($punyaKelas, $kelasIds, $punyaPengampu, $pengampuIds): void {
+                    if ($punyaKelas && $punyaPengampu) {
+                        $sub->whereIn('kelas_id', $kelasIds)
+                            ->orWhereIn('pengampu_id', $pengampuIds);
+                    } elseif ($punyaKelas) {
+                        $sub->whereIn('kelas_id', $kelasIds);
+                    } else {
+                        $sub->whereIn('pengampu_id', $pengampuIds);
+                    }
+                });
+            });
 
         $totalBaris = (clone $baseQuery)->count();
         $totalSiswaUnik = (int) (clone $baseQuery)->distinct()->count('siswa_id');
@@ -160,6 +174,7 @@ class DashboardAnalitikService
      *
      * @param  array<int, int>|null  $kelasIds
      * @param  array<int, int>|null  $pengampuIds
+     * @param  array<int, int>|null  $kelasBinaanIds
      * @return array{
      *     kasus: array{total: int, baru: int, diproses: int, selesai: int, ringan: int, sedang: int, berat: int, do: int},
      *     sp: array{total: int, sp1: int, sp2: int, sp3: int, jalur_alfa: int, jalur_poin: int, menunggu_kepsek: int, diterbitkan: int, diserahkan: int, ditandatangani: int, antrean_alfa: int, antrean_poin: int},
@@ -172,11 +187,16 @@ class DashboardAnalitikService
         ?array $kelasIds = null,
         ?int $pelaporUserId = null,
         ?array $pengampuIds = null,
+        ?array $kelasBinaanIds = null,
     ): array {
-        $aksesKosong = ($kelasIds !== null && empty($kelasIds))
-            || ($pengampuIds !== null && empty($pengampuIds) && $pelaporUserId === null);
+        $dibatasiCakupan = $kelasIds !== null || $pelaporUserId !== null || $pengampuIds !== null || $kelasBinaanIds !== null;
+        $punyaAksesKasus = ! $dibatasiCakupan
+            || $pelaporUserId !== null
+            || ! empty($pengampuIds)
+            || ! empty($kelasBinaanIds)
+            || ! empty($kelasIds);
 
-        if ($aksesKosong) {
+        if (! $punyaAksesKasus) {
             return [
                 'kasus' => ['total' => 0, 'baru' => 0, 'diproses' => 0, 'selesai' => 0, 'ringan' => 0, 'sedang' => 0, 'berat' => 0, 'do' => 0],
                 'sp' => ['total' => 0, 'sp1' => 0, 'sp2' => 0, 'sp3' => 0, 'jalur_alfa' => 0, 'jalur_poin' => 0, 'menunggu_kepsek' => 0, 'diterbitkan' => 0, 'diserahkan' => 0, 'ditandatangani' => 0, 'antrean_alfa' => 0, 'antrean_poin' => 0],
@@ -184,26 +204,45 @@ class DashboardAnalitikService
             ];
         }
 
+        $filterKelasKasus = $kelasBinaanIds ?? ($pelaporUserId === null && $pengampuIds === null ? $kelasIds : null);
+
         // 1. Statistik Kasus
         $kasusQuery = Kasus::query()
             ->join('jenis_pelanggaran', 'jenis_pelanggaran.id', '=', 'kasus.jenis_pelanggaran_id')
             ->where('kasus.status', '<>', 'dibatalkan')
             ->when($semesterId !== null && $semesterId > 0, fn ($q) => $q->where('kasus.semester_id', $semesterId))
-            ->when($kelasIds !== null, function ($q) use ($kelasIds): void {
-                $q->whereExists(function ($sub) use ($kelasIds): void {
-                    $sub->select(DB::raw(1))
-                        ->from('kasus_siswa')
-                        ->whereColumn('kasus_siswa.kasus_id', 'kasus.id')
-                        ->whereIn('kasus_siswa.kelas_id', $kelasIds);
-                });
-            })
-            ->when($pelaporUserId !== null || $pengampuIds !== null, function ($q) use ($pelaporUserId, $pengampuIds): void {
-                $q->where(function ($sub) use ($pelaporUserId, $pengampuIds): void {
+            ->when($dibatasiCakupan, function ($q) use ($pelaporUserId, $pengampuIds, $filterKelasKasus): void {
+                $q->where(function ($sub) use ($pelaporUserId, $pengampuIds, $filterKelasKasus): void {
+                    $adaKondisi = false;
+
                     if ($pelaporUserId !== null) {
                         $sub->where('kasus.dilaporkan_oleh', $pelaporUserId);
+                        $adaKondisi = true;
                     }
+
                     if (! empty($pengampuIds)) {
-                        $sub->orWhereIn('kasus.pengampu_id', $pengampuIds);
+                        $method = $adaKondisi ? 'orWhereIn' : 'whereIn';
+                        $sub->{$method}('kasus.pengampu_id', $pengampuIds);
+                        $adaKondisi = true;
+                    }
+
+                    if (! empty($filterKelasKasus)) {
+                        $closure = function ($ks) use ($filterKelasKasus): void {
+                            $ks->select(DB::raw(1))
+                                ->from('kasus_siswa')
+                                ->whereColumn('kasus_siswa.kasus_id', 'kasus.id')
+                                ->whereIn('kasus_siswa.kelas_id', $filterKelasKasus);
+                        };
+                        if ($adaKondisi) {
+                            $sub->orWhereExists($closure);
+                        } else {
+                            $sub->whereExists($closure);
+                        }
+                        $adaKondisi = true;
+                    }
+
+                    if (! $adaKondisi) {
+                        $sub->whereRaw('1 = 0');
                     }
                 });
             });
@@ -219,34 +258,61 @@ class DashboardAnalitikService
             COALESCE(SUM(CASE WHEN jenis_pelanggaran.kriteria = 'do' THEN 1 ELSE 0 END), 0) as kriteria_do
         ")->first();
 
+        $kelasKosongTerbatas = $kelasIds !== null && empty($kelasIds);
+
         // 2. Statistik Surat Peringatan
-        $spQuery = SuratPeringatan::query()
-            ->where('status', '<>', 'dibatalkan')
-            ->when($tahunAjaran !== null && $tahunAjaran !== '', fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
-            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds));
+        $agregatSp = null;
+        if (! $kelasKosongTerbatas) {
+            $spQuery = SuratPeringatan::query()
+                ->where('status', '<>', 'dibatalkan')
+                ->when($tahunAjaran !== null && $tahunAjaran !== '', fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
+                ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds));
 
-        $agregatSp = (clone $spQuery)->selectRaw("
-            COUNT(*) as total,
-            COALESCE(SUM(CASE WHEN tingkat_sp = 1 THEN 1 ELSE 0 END), 0) as sp1,
-            COALESCE(SUM(CASE WHEN tingkat_sp = 2 THEN 1 ELSE 0 END), 0) as sp2,
-            COALESCE(SUM(CASE WHEN tingkat_sp = 3 THEN 1 ELSE 0 END), 0) as sp3,
-            COALESCE(SUM(CASE WHEN jalur = 'alfa' THEN 1 ELSE 0 END), 0) as jalur_alfa,
-            COALESCE(SUM(CASE WHEN jalur = 'poin' THEN 1 ELSE 0 END), 0) as jalur_poin,
-            COALESCE(SUM(CASE WHEN status = 'menunggu_kepsek' THEN 1 ELSE 0 END), 0) as menunggu_kepsek,
-            COALESCE(SUM(CASE WHEN status = 'diterbitkan' THEN 1 ELSE 0 END), 0) as diterbitkan,
-            COALESCE(SUM(CASE WHEN status IN ('diserahkan', 'disampaikan') THEN 1 ELSE 0 END), 0) as diserahkan,
-            COALESCE(SUM(CASE WHEN status = 'ditandatangani' THEN 1 ELSE 0 END), 0) as ditandatangani
-        ")->first();
+            $agregatSp = (clone $spQuery)->selectRaw("
+                COUNT(*) as total,
+                COALESCE(SUM(CASE WHEN tingkat_sp = 1 THEN 1 ELSE 0 END), 0) as sp1,
+                COALESCE(SUM(CASE WHEN tingkat_sp = 2 THEN 1 ELSE 0 END), 0) as sp2,
+                COALESCE(SUM(CASE WHEN tingkat_sp = 3 THEN 1 ELSE 0 END), 0) as sp3,
+                COALESCE(SUM(CASE WHEN jalur = 'alfa' THEN 1 ELSE 0 END), 0) as jalur_alfa,
+                COALESCE(SUM(CASE WHEN jalur = 'poin' THEN 1 ELSE 0 END), 0) as jalur_poin,
+                COALESCE(SUM(CASE WHEN status = 'menunggu_kepsek' THEN 1 ELSE 0 END), 0) as menunggu_kepsek,
+                COALESCE(SUM(CASE WHEN status = 'diterbitkan' THEN 1 ELSE 0 END), 0) as diterbitkan,
+                COALESCE(SUM(CASE WHEN status IN ('diserahkan', 'disampaikan') THEN 1 ELSE 0 END), 0) as diserahkan,
+                COALESCE(SUM(CASE WHEN status = 'ditandatangani' THEN 1 ELSE 0 END), 0) as ditandatangani
+            ")->first();
+        }
 
-        $antreanAlfa = ($semesterId !== null && $semesterId > 0)
-            ? DB::table('v_perlu_sp')
-                ->where('semester_id', $semesterId)
-                ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
-                ->when($pengampuIds !== null, fn ($q) => $q->whereIn('pengampu_id', $pengampuIds))
-                ->count()
-            : 0;
+        $dibatasiAlfa = $kelasBinaanIds !== null || $pengampuIds !== null;
+        $antreanAlfa = 0;
 
-        $antreanPoin = ($tahunAjaran !== null && $tahunAjaran !== '')
+        if ($semesterId !== null && $semesterId > 0) {
+            if ($dibatasiAlfa) {
+                $punyaBinaan = ! empty($kelasBinaanIds);
+                $punyaAmpu = ! empty($pengampuIds);
+                if ($punyaBinaan || $punyaAmpu) {
+                    $antreanAlfa = DB::table('v_perlu_sp')
+                        ->where('semester_id', $semesterId)
+                        ->where(function ($sub) use ($punyaBinaan, $kelasBinaanIds, $punyaAmpu, $pengampuIds): void {
+                            if ($punyaBinaan && $punyaAmpu) {
+                                $sub->whereIn('kelas_id', $kelasBinaanIds)
+                                    ->orWhereIn('pengampu_id', $pengampuIds);
+                            } elseif ($punyaBinaan) {
+                                $sub->whereIn('kelas_id', $kelasBinaanIds);
+                            } else {
+                                $sub->whereIn('pengampu_id', $pengampuIds);
+                            }
+                        })
+                        ->count();
+                }
+            } elseif (! $kelasKosongTerbatas) {
+                $antreanAlfa = DB::table('v_perlu_sp')
+                    ->where('semester_id', $semesterId)
+                    ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
+                    ->count();
+            }
+        }
+
+        $antreanPoin = ($tahunAjaran !== null && $tahunAjaran !== '' && ! $kelasKosongTerbatas)
             ? DB::table('v_perlu_sanksi_poin')
                 ->where('tahun_ajaran', $tahunAjaran)
                 ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
@@ -254,18 +320,21 @@ class DashboardAnalitikService
             : 0;
 
         // 3. Statistik Surat Panggilan Orang Tua
-        $panggilanQuery = SuratPanggilan::query()
-            ->where('status', '<>', 'dibatalkan')
-            ->when($semesterId !== null && $semesterId > 0, fn ($q) => $q->where('semester_id', $semesterId))
-            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds));
+        $agregatPanggilan = null;
+        if (! $kelasKosongTerbatas) {
+            $panggilanQuery = SuratPanggilan::query()
+                ->where('status', '<>', 'dibatalkan')
+                ->when($semesterId !== null && $semesterId > 0, fn ($q) => $q->where('semester_id', $semesterId))
+                ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds));
 
-        $agregatPanggilan = (clone $panggilanQuery)->selectRaw("
-            COUNT(*) as total,
-            COALESCE(SUM(CASE WHEN status = 'diterbitkan' THEN 1 ELSE 0 END), 0) as diterbitkan,
-            COALESCE(SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END), 0) as hadir,
-            COALESCE(SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END), 0) as tidak_hadir,
-            COALESCE(SUM(CASE WHEN status = 'dijadwalkan_ulang' THEN 1 ELSE 0 END), 0) as dijadwalkan_ulang
-        ")->first();
+            $agregatPanggilan = (clone $panggilanQuery)->selectRaw("
+                COUNT(*) as total,
+                COALESCE(SUM(CASE WHEN status = 'diterbitkan' THEN 1 ELSE 0 END), 0) as diterbitkan,
+                COALESCE(SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END), 0) as hadir,
+                COALESCE(SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END), 0) as tidak_hadir,
+                COALESCE(SUM(CASE WHEN status = 'dijadwalkan_ulang' THEN 1 ELSE 0 END), 0) as dijadwalkan_ulang
+            ")->first();
+        }
 
         return [
             'kasus' => [

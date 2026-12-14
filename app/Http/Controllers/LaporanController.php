@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kelas;
 use App\Models\LogAktivitas;
 use App\Models\Mapel;
+use App\Models\Pengampu;
 use App\Models\PengaturanSekolah;
 use App\Models\Semester;
 use App\Models\User;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -64,7 +66,7 @@ class LaporanController extends Controller
     }
 
     /**
-     * Cetak / unduh laporan terpilih ke format PDF menggunakan DomPDF dengan Kop Surat resmi SMP Negeri 2 Sungai Apit.
+     * Cetak / unduh laporan terpilih ke format PDF menggunakan DomPDF dengan Kop Surat resmi.
      */
     public function cetakPdf(Request $request): Response
     {
@@ -90,7 +92,7 @@ class LaporanController extends Controller
             'batasPoinMaks' => (int) ($pengaturan->poin_maksimal_tahunan ?? 125),
             'logoKabupatenBase64' => $this->muatLogoBase64($pengaturan->logo_kabupaten_path),
             'logoSekolahBase64' => $this->muatLogoBase64($pengaturan->logo_sekolah_path),
-        ]))->setPaper('a4', $orientasi);
+        ]))->setPaper([0, 0, 609.45, 935.43], $orientasi);
 
         $namaBerkas = 'laporan-'.str_replace('_', '-', $konteks['jenis']).'-'.now()->format('Ymd-His').'.pdf';
 
@@ -102,19 +104,155 @@ class LaporanController extends Controller
     }
 
     /**
-     * Siapkan parameter filter tervalidasi dan batasan peran aktif.
+     * Cetak PDF Rekap Kehadiran khusus kelas & mapel yang diampu oleh Guru Mapel.
+     */
+    public function cetakRekapGuruMapelPdf(Request $request): Response
+    {
+        $paket = $this->siapkanRekapGuruMapel($request);
+        /** @var Pengampu $pengampu */
+        $pengampu = $paket['pengampu'];
+        $pengaturan = PengaturanSekolah::query()->first() ?? new PengaturanSekolah;
+
+        LogAktivitas::catat(
+            aksi: 'cetak_rekap_guru_mapel_pdf',
+            modul: 'absensi',
+            deskripsi: 'Mencetak PDF Rekap Kehadiran '.($pengampu->mapel?->nama_mapel ?? '-').' Kelas '.($pengampu->kelas?->nama_kelas ?? '-').' ('.$paket['metaFilter']['semester_label'].').',
+            request: $request,
+        );
+
+        $pdf = Pdf::loadView('pdf.laporan', array_merge($paket['konteks'], $paket['data'], [
+            'judulLaporan' => 'Rekap Kehadiran Mata Pelajaran '.($pengampu->mapel?->nama_mapel ?? ''),
+            'metaFilter' => $paket['metaFilter'],
+            'pengaturan' => $pengaturan,
+            'batasHadirMin' => (int) ($pengaturan->batas_hadir_min_persen ?? 75),
+            'batasPoinMaks' => (int) ($pengaturan->poin_maksimal_tahunan ?? 125),
+            'logoKabupatenBase64' => $this->muatLogoBase64($pengaturan->logo_kabupaten_path),
+            'logoSekolahBase64' => $this->muatLogoBase64($pengaturan->logo_sekolah_path),
+        ]))->setPaper([0, 0, 609.45, 935.43], 'landscape');
+
+        $slugMapel = Str::slug(($pengampu->kelas?->nama_kelas ?? 'kelas').'-'.($pengampu->mapel?->nama_mapel ?? 'mapel'));
+        $namaBerkas = 'rekap-kehadiran-'.$slugMapel.'-'.now()->format('Ymd-His').'.pdf';
+
+        if ($request->boolean('unduh')) {
+            return $pdf->download($namaBerkas);
+        }
+
+        return $pdf->stream($namaBerkas);
+    }
+
+    /**
+     * Export Excel (.xlsx) Rekap Kehadiran khusus kelas & mapel yang diampu oleh Guru Mapel.
+     */
+    public function exportRekapGuruMapelExcel(Request $request): StreamedResponse
+    {
+        $paket = $this->siapkanRekapGuruMapel($request);
+        /** @var Pengampu $pengampu */
+        $pengampu = $paket['pengampu'];
+        $pengaturan = PengaturanSekolah::query()->first() ?? new PengaturanSekolah;
+
+        LogAktivitas::catat(
+            aksi: 'ekspor_rekap_guru_mapel_excel',
+            modul: 'absensi',
+            deskripsi: 'Mengekspor Excel Rekap Kehadiran '.($pengampu->mapel?->nama_mapel ?? '-').' Kelas '.($pengampu->kelas?->nama_kelas ?? '-').' ('.$paket['metaFilter']['semester_label'].').',
+            request: $request,
+        );
+
+        return $this->laporanService->unduhExcelAbsensiMapel(
+            $paket['data']['dataAbsensi'],
+            $paket['metaFilter'],
+            $pengaturan
+        );
+    }
+
+    /**
+     * Validasi kepemilikan pengampu dan muat data rekap absensi milik Guru Mapel.
+     *
+     * @return array{pengampu: Pengampu, konteks: array<string, mixed>, data: array<string, mixed>, metaFilter: array{semester_label: string, tahun_ajaran: string, kelas_label: string, rentang_label: string}}
+     */
+    private function siapkanRekapGuruMapel(Request $request): array
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $pengampu = Pengampu::query()
+            ->with(['kelas', 'mapel', 'semester'])
+            ->findOrFail($request->integer('pengampu_id'));
+
+        abort_unless(
+            $user->guru_id !== null && (int) $pengampu->guru_id === (int) $user->guru_id,
+            403,
+            'Anda hanya berwenang mencetak rekap untuk kelas dan mata pelajaran yang Anda ampu.'
+        );
+
+        $semesterTerpilih = $pengampu->semester;
+        $tahunAjaran = $semesterTerpilih?->tahun_ajaran ?? '';
+
+        $dataAbsensi = $this->laporanService->ambilRekapAbsensiMapel(
+            $pengampu->semester_id,
+            $pengampu->kelas_id,
+            $pengampu->mapel_id,
+            null,
+            null,
+            [$pengampu->kelas_id]
+        );
+
+        $konteks = [
+            'isWaliKelas' => false,
+            'prefixRute' => 'guru-mapel',
+            'labelPeran' => $user->rolesSummaryLabel(' • '),
+            'jenis' => 'absensi_mapel',
+            'daftarSemester' => collect([$semesterTerpilih])->filter(),
+            'semesterId' => $pengampu->semester_id,
+            'semesterTerpilih' => $semesterTerpilih,
+            'tahunAjaran' => $tahunAjaran,
+            'daftarKelas' => collect([$pengampu->kelas])->filter(),
+            'kelasIdsBinaan' => [$pengampu->kelas_id],
+            'kelasId' => $pengampu->kelas_id,
+            'mapelId' => $pengampu->mapel_id,
+            'tanggalMulai' => null,
+            'tanggalSelesai' => null,
+        ];
+
+        $metaFilter = [
+            'semester_label' => $semesterTerpilih
+                ? ucfirst($semesterTerpilih->semester).' • T.A. '.$semesterTerpilih->tahun_ajaran
+                : '-',
+            'tahun_ajaran' => $tahunAjaran ?: '-',
+            'kelas_label' => 'Kelas '.($pengampu->kelas?->nama_kelas ?? '-').' — '.($pengampu->mapel?->nama_mapel ?? '-'),
+            'rentang_label' => 'Seluruh Periode',
+        ];
+
+        return [
+            'pengampu' => $pengampu,
+            'konteks' => $konteks,
+            'data' => [
+                'dataAbsensi' => $dataAbsensi,
+                'dataPoin' => collect(),
+                'dataSpPanggilan' => ['sp' => collect(), 'panggilan' => collect()],
+            ],
+            'metaFilter' => $metaFilter,
+        ];
+    }
+
+    /**
+     * Siapkan parameter filter tervalidasi dan cakupan terluas seluruh peran pengguna.
      *
      * @return array<string, mixed>
      */
     private function siapkanFilterDanKonteks(Request $request): array
     {
-        $activeRole = $request->user()->activeRole();
-        $isWaliKelas = $activeRole === 'wali_kelas';
-        $prefixRute = match ($activeRole) {
-            'admin' => 'admin',
-            'wali_kelas' => 'wali-kelas',
-            'kepala_sekolah' => 'kepala-sekolah',
-            default => 'bk',
+        /** @var User $user */
+        $user = $request->user();
+        $isWaliKelas = ! $user->hasAnyRole(['admin', 'kepala_sekolah', 'bk']) && $user->hasRole('wali_kelas');
+        $prefixRute = match (true) {
+            $request->routeIs('admin.*') && $user->hasRole('admin') => 'admin',
+            $request->routeIs('kepala-sekolah.*') && $user->hasRole('kepala_sekolah') => 'kepala-sekolah',
+            $request->routeIs('bk.*') && $user->hasRole('bk') => 'bk',
+            $request->routeIs('wali-kelas.*') && $user->hasRole('wali_kelas') => 'wali-kelas',
+            $user->hasRole('admin') => 'admin',
+            $user->hasRole('kepala_sekolah') => 'kepala-sekolah',
+            $user->hasRole('bk') => 'bk',
+            default => 'wali-kelas',
         };
 
         $jenisInput = $request->string('jenis')->trim()->value();
@@ -149,10 +287,9 @@ class LaporanController extends Controller
         }
 
         return [
-            'activeRole' => $activeRole,
             'isWaliKelas' => $isWaliKelas,
             'prefixRute' => $prefixRute,
-            'labelPeran' => User::labelForRole($activeRole),
+            'labelPeran' => $user->rolesSummaryLabel(' • '),
             'jenis' => $jenis,
             'daftarSemester' => $daftarSemester,
             'semesterId' => $semesterTerpilih?->id ?? 0,

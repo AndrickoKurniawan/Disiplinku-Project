@@ -202,7 +202,7 @@ class UserController extends Controller
 
         $aturan = [
             'guru_id' => ['nullable', 'integer', 'exists:guru,id', Rule::unique('users', 'guru_id')->ignore($user?->getKey())],
-            'nama_lengkap' => ['required', 'string', 'max:150'],
+            'nama_lengkap' => ['nullable', 'required_without:guru_id', 'string', 'max:150'],
             'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')->ignore($user?->getKey())],
             'email' => ['nullable', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user?->getKey())],
             'role' => ['required', Rule::in($kodePeran)],
@@ -215,9 +215,14 @@ class UserController extends Controller
         }
 
         $data = $request->validate($aturan, [
+            'nama_lengkap.required_without' => 'Nama lengkap wajib diisi jika akun tidak ditautkan ke Data Guru.',
             'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, dan strip.',
             'guru_id.unique' => 'Guru tersebut sudah memiliki akun pengguna.',
         ]);
+
+        if (! empty($data['guru_id'])) {
+            $data['nama_lengkap'] = Guru::query()->findOrFail($data['guru_id'])->nama_lengkap;
+        }
 
         $data['aktif'] = $request->boolean('aktif');
 

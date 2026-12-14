@@ -14,10 +14,6 @@
         @csrf
         @method('PUT')
 
-        <x-admin.header judul="Pengaturan Sekolah" subjudul="Identitas kop surat, pejabat penandatangan, dan parameter sistem.">
-            <x-admin.button variant="emas">Simpan Pengaturan</x-admin.button>
-        </x-admin.header>
-
         <x-admin.card judul="Identitas Sekolah">
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-admin.input name="nama_sekolah" label="Nama Sekolah" :value="$pengaturan->nama_sekolah" required class="sm:col-span-2" />

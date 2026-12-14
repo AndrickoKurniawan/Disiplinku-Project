@@ -18,10 +18,11 @@ class SaldoAwalAbsensiController extends Controller
      */
     public function index(Request $request): View
     {
+        /** @var \App\Models\User $user */
         $user = $request->user();
-        $isWaliKelas = $user->activeRole() === 'wali_kelas';
-        $prefixRute = $isWaliKelas ? 'wali-kelas' : 'bk';
-        $labelPeran = $isWaliKelas ? 'Wali Kelas' : 'Guru BK';
+        $isWaliKelas = ! $user->hasRole('bk') && $user->hasRole('wali_kelas');
+        $prefixRute = $this->tentukanPrefixRute($request);
+        $labelPeran = $user->rolesSummaryLabel(' • ');
 
         $daftarSemester = Semester::query()->orderByDesc('tahun_ajaran')->orderByDesc('semester')->get();
         $semesterAktif = $daftarSemester->firstWhere('aktif', true) ?? $daftarSemester->first();
@@ -103,7 +104,7 @@ class SaldoAwalAbsensiController extends Controller
             ]
         );
 
-        $prefixRute = $request->user()->activeRole() === 'wali_kelas' ? 'wali-kelas' : 'bk';
+        $prefixRute = $this->tentukanPrefixRute($request);
 
         return redirect()
             ->route($prefixRute.'.saldo-awal.index', ['semester_id' => $validated['semester_id']])
@@ -126,7 +127,7 @@ class SaldoAwalAbsensiController extends Controller
 
         $saldoAwalAbsensi->update($validated);
 
-        $prefixRute = $request->user()->activeRole() === 'wali_kelas' ? 'wali-kelas' : 'bk';
+        $prefixRute = $this->tentukanPrefixRute($request);
 
         return redirect()
             ->route($prefixRute.'.saldo-awal.index', ['semester_id' => $saldoAwalAbsensi->semester_id])
@@ -143,11 +144,23 @@ class SaldoAwalAbsensiController extends Controller
         $semesterId = $saldoAwalAbsensi->semester_id;
         $saldoAwalAbsensi->delete();
 
-        $prefixRute = $request->user()->activeRole() === 'wali_kelas' ? 'wali-kelas' : 'bk';
+        $prefixRute = $this->tentukanPrefixRute($request);
 
         return redirect()
             ->route($prefixRute.'.saldo-awal.index', ['semester_id' => $semesterId])
             ->with('success', 'Saldo awal absensi berhasil dihapus.');
+    }
+
+    private function tentukanPrefixRute(Request $request): string
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        if ($request->routeIs('wali-kelas.*') && $user->hasRole('wali_kelas')) {
+            return 'wali-kelas';
+        }
+
+        return $user->hasRole('bk') ? 'bk' : 'wali-kelas';
     }
 
     /**
@@ -168,8 +181,9 @@ class SaldoAwalAbsensiController extends Controller
 
     private function pastikanSiswaBolehDiakses(Request $request, int $siswaId): void
     {
+        /** @var \App\Models\User $user */
         $user = $request->user();
-        if ($user->activeRole() !== 'wali_kelas') {
+        if ($user->hasRole('bk')) {
             return;
         }
 
