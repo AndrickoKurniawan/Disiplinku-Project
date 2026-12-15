@@ -27,7 +27,7 @@
                 name="tingkat_sp"
                 label="Tingkat SP"
                 :value="$tingkatSp"
-                :options="[1 => 'SP 1', 2 => 'SP 2', 3 => 'SP 3']"
+                :options="[1 => 'SP 1 (Pantauan)', 2 => 'SP 2', 3 => 'SP 3']"
                 placeholder="SP 2 & SP 3 (Default)"
             />
             <div class="flex gap-2">
@@ -49,6 +49,9 @@
         </thead>
         <tbody>
             @forelse ($daftarSp as $sp)
+                @php
+                    $butuhPengesahanKepsek = (int) $sp->tingkat_sp >= 2;
+                @endphp
                 <tr>
                     <td class="text-xs">
                         <p class="font-mono font-bold text-slate-900">{{ $sp->nomor_surat }}</p>
@@ -70,31 +73,52 @@
                     </td>
                     <td class="text-xs">
                         <x-admin.badge :warna="$sp->warnaBadgeStatus()">{{ $sp->labelStatus() }}</x-admin.badge>
-                        @if ($sp->disetujui_pada)
-                            <p class="mt-1 text-[11px] font-medium text-zamrud">
-                                Disahkan {{ $sp->disetujui_pada->format('d/m/Y H:i') }}
+                        @if ($butuhPengesahanKepsek)
+                            @if ($sp->disetujui_pada)
+                                <p class="mt-1 text-[11px] font-medium text-zamrud">
+                                    Disahkan {{ $sp->disetujui_pada->format('d/m/Y H:i') }}
+                                </p>
+                            @else
+                                <p class="mt-1 text-[11px] text-amber-600">
+                                    Menunggu pengesahan
+                                </p>
+                            @endif
+                        @else
+                            <p class="mt-1 text-[11px] text-slate-400">
+                                Tanpa pengesahan Kepsek
                             </p>
                         @endif
                     </td>
                     <td>
-                        <form method="POST" action="{{ route('kepala-sekolah.persetujuan-sp.approve', $sp) }}" class="flex flex-col gap-2">
-                            @csrf
-                            @method('PATCH')
-                            <input type="text"
-                                   name="catatan_kepsek"
-                                   value="{{ $sp->catatan_kepsek }}"
-                                   placeholder="Catatan arahan Kepala Sekolah..."
-                                   class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:border-zamrud focus:outline-none">
-                            <x-admin.button type="submit" size="sm" :variant="$sp->disetujui_pada ? 'secondary' : 'emas'">
-                                {{ $sp->disetujui_pada ? 'Perbarui Catatan' : 'Sahkan Dokumen SP' }}
-                            </x-admin.button>
-                        </form>
+                        @if ($butuhPengesahanKepsek)
+                            <form method="POST" action="{{ route('kepala-sekolah.persetujuan-sp.approve', $sp) }}" class="flex flex-col gap-2">
+                                @csrf
+                                @method('PATCH')
+                                <input type="text"
+                                       name="catatan_kepsek"
+                                       value="{{ $sp->catatan_kepsek }}"
+                                       placeholder="Catatan arahan Kepala Sekolah..."
+                                       class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:border-zamrud focus:outline-none">
+                                <x-admin.button type="submit" size="sm" :variant="$sp->disetujui_pada ? 'secondary' : 'emas'">
+                                    {{ $sp->disetujui_pada ? 'Perbarui Catatan' : 'Sahkan Dokumen SP' }}
+                                </x-admin.button>
+                            </form>
+                        @else
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                                <p class="font-medium text-slate-700">Mode Pantauan (Read-Only)</p>
+                                <p class="mt-0.5 text-[11px]">SP 1 ditangani Wali Kelas / Guru BK dan tidak memerlukan pengesahan Kepala Sekolah.</p>
+                            </div>
+                        @endif
                     </td>
                 </tr>
             @empty
                 <tr>
                     <td colspan="5" class="py-10 text-center text-xs text-slate-500">
-                        Belum ada dokumen Surat Peringatan tingkat lanjut pada periode ini.
+                        @if ((string) $tingkatSp === '1')
+                            Belum ada dokumen SP 1 pada periode ini.
+                        @else
+                            Belum ada dokumen Surat Peringatan tingkat lanjut pada periode ini.
+                        @endif
                     </td>
                 </tr>
             @endforelse

@@ -82,18 +82,20 @@ class KepalaSekolahController extends Controller
 
         $tahunAjaran = $request->string('tahun_ajaran')->trim()->value()
             ?: ($semesterAktif?->tahun_ajaran ?? '');
+
         $tingkatSp = $request->integer('tingkat_sp');
+        if (! in_array($tingkatSp, [1, 2, 3], true)) {
+            $tingkatSp = 0;
+        }
 
         $daftarSp = SuratPeringatan::query()
             ->with(['siswa', 'kelas', 'mapel', 'aturanSanksiPoin', 'pembuat', 'penyetuju'])
             ->when($tahunAjaran !== '', fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
-            ->when($tingkatSp > 0, fn ($q) => $q->where('tingkat_sp', $tingkatSp), function ($q): void {
-                $q->where(function ($sub): void {
-                    $sub->whereIn('tingkat_sp', [2, 3])
-                        ->orWhere('status', 'menunggu_kepsek')
-                        ->orWhereNotNull('disetujui_oleh');
-                });
-            })
+            ->when(
+                $tingkatSp > 0,
+                fn ($q) => $q->where('tingkat_sp', $tingkatSp),
+                fn ($q) => $q->whereIn('tingkat_sp', [2, 3]),
+            )
             ->where('status', '<>', 'dibatalkan')
             ->orderByDesc('tanggal_terbit')
             ->orderByDesc('id')
@@ -113,6 +115,10 @@ class KepalaSekolahController extends Controller
      */
     public function simpanPersetujuanSp(Request $request, SuratPeringatan $suratPeringatan): RedirectResponse
     {
+        if ((int) $suratPeringatan->tingkat_sp < 2) {
+            return back()->with('error', 'SP 1 ditangani oleh Wali Kelas / Guru BK dan tidak memerlukan pengesahan Kepala Sekolah.');
+        }
+
         $tervalidasi = $request->validate([
             'catatan_kepsek' => ['nullable', 'string', 'max:2000'],
         ]);
