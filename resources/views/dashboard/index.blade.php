@@ -163,7 +163,7 @@
                     @elseif ($punyaAksesPembinaan && \Illuminate\Support\Facades\Route::has($prefixRute.'.laporan.index'))
                         <a href="{{ route($prefixRute.'.laporan.index') }}"
                         class="inline-flex items-center gap-1.5 rounded-xl bg-sky-100 px-3.5 py-2 text-xs font-bold text-disiplin-biru ring-1 ring-sky-200/80 shadow-xs transition hover:bg-sky-200">
-                            <span>Laporan &amp; Export</span>
+                            <span>Laporan & Export</span>
                         </a>
                     @endif
                 </div>
@@ -379,7 +379,7 @@
                     <div class="rounded-xl border border-disiplin-garis bg-white shadow-xs">
                         <div class="border-b border-disiplin-garis/70 px-4 py-3">
                             <div class="border-l-4 border-emas pl-2.5">
-                                <h3 class="text-sm font-bold text-disiplin-teks">Pintasan Data Master &amp; Pengaturan</h3>
+                                <h3 class="text-sm font-bold text-disiplin-teks">Pintasan Data Master & Pengaturan</h3>
                             </div>
                         </div>
                         <div class="grid gap-2.5 p-4 sm:grid-cols-2">
@@ -536,7 +536,7 @@
                                 <table class="min-w-full divide-y divide-red-100 text-xs">
                                     <thead class="bg-slate-50 text-left font-semibold tracking-wider text-disiplin-subteks uppercase">
                                         <tr>
-                                            <th class="px-4 py-2.5">Siswa &amp; Kelas</th>
+                                            <th class="px-4 py-2.5">Siswa & Kelas</th>
                                             <th class="px-4 py-2.5">Mapel</th>
                                             <th class="px-3 py-2.5 text-center">Alfa / S-I</th>
                                             <th class="px-3 py-2.5 text-center">Hadir</th>
@@ -613,7 +613,7 @@
                                 <table class="min-w-full divide-y divide-red-100 text-xs">
                                     <thead class="bg-slate-50 text-left font-semibold tracking-wider text-disiplin-subteks uppercase">
                                         <tr>
-                                            <th class="px-4 py-2.5">Siswa &amp; Kelas</th>
+                                            <th class="px-4 py-2.5">Siswa & Kelas</th>
                                             <th class="w-40 px-3 py-2.5">Poin (Maks {{ $batasPoinMaks }})</th>
                                             <th class="px-3 py-2.5 text-center">Status</th>
                                             @if ($bisaTerbitkanSurat && $prefixSurat && \Illuminate\Support\Facades\Route::has($prefixSurat . '.surat-peringatan.create'))
@@ -734,7 +734,7 @@
                                             aria-selected="false"
                                             data-tab-btn="sp"
                                             class="inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold text-disiplin-subteks transition hover:text-disiplin-teks">
-                                        <span>SP &amp; Ortu ({{ $statSp['total'] }})</span>
+                                        <span>SP & Ortu ({{ $statSp['total'] }})</span>
                                         @if ($tampilkanPeringatanDini && ($totalPanggilanTertunda > 0 || $totalAntreanSp > 0))
                                             <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
                                         @endif
@@ -868,14 +868,14 @@
                                     aria-selected="false"
                                     data-tab-btn="tren"
                                     class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold text-disiplin-subteks transition hover:text-disiplin-teks">
-                                Tren &amp; Pasal
+                                Tren & Pasal
                             </button>
                             <button type="button"
                                     role="tab"
                                     aria-selected="false"
                                     data-tab-btn="dokumen"
                                     class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold text-disiplin-subteks transition hover:text-disiplin-teks">
-                                SP &amp; Panggilan Terbaru
+                                SP & Panggilan Terbaru
                             </button>
                         </div>
                     </div>
@@ -960,7 +960,7 @@
                 <div data-tab-panel="tren" class="hidden grid gap-5 p-4 lg:grid-cols-2">
                     <div>
                         <div class="flex items-center justify-between pb-2.5">
-                            <h4 class="text-xs font-bold tracking-wide text-disiplin-teks uppercase">Tren Bulanan Alfa &amp; Kasus</h4>
+                            <h4 class="text-xs font-bold tracking-wide text-disiplin-teks uppercase">Tren Bulanan Alfa & Kasus</h4>
                             <div class="flex items-center gap-3 text-[11px] text-disiplin-subteks">
                                 <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-xs bg-disiplin-aksi"></span> Alfa</span>
                                 <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-xs bg-emas"></span> Kasus</span>

@@ -23,7 +23,7 @@
             : 'Pencatatan kejadian pelanggaran tata tertib, lampiran bukti, dan riwayat tindak lanjut pembinaan.'">
         @if ($konteks['bisaMonitoringPoin'])
             <x-admin.button :href="route($konteks['prefixRute'].'.monitoring-poin.index')" variant="emas">
-                Monitoring Poin &amp; Sanksi
+                Monitoring Poin & Sanksi
             </x-admin.button>
         @endif
         @if ($bisaCatatKasus)
@@ -81,11 +81,11 @@
     <x-admin.tabel>
         <thead>
             <tr>
-                <th>Kode &amp; Tanggal</th>
+                <th>Kode & Tanggal</th>
                 <th>Pasal Pelanggaran</th>
                 <th>Siswa Terlibat</th>
                 <th>Lokasi</th>
-                <th class="text-center">Tindak Lanjut &amp; Bukti</th>
+                <th class="text-center">Tindak Lanjut & Bukti</th>
                 <th class="text-center">Status</th>
                 <th class="text-right">Aksi</th>
             </tr>

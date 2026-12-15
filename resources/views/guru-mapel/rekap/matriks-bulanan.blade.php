@@ -133,7 +133,7 @@
         </div>
     @else
         <x-admin.card>
-            <p class="py-6 text-center text-sm text-slate-500">Tidak ada kelas &amp; mata pelajaran yang diampu pada semester terpilih.</p>
+            <p class="py-6 text-center text-sm text-slate-500">Tidak ada kelas & mata pelajaran yang diampu pada semester terpilih.</p>
         </x-admin.card>
     @endif
 @endsection

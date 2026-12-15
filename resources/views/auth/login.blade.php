@@ -149,7 +149,7 @@
                     </form>
 
                     <div class="mt-4 rounded-xl border border-disiplin-garis bg-disiplin-input px-3.5 py-2.5 text-center text-[11px] leading-relaxed text-disiplin-subteks">
-                        <span class="font-semibold text-disiplin-teks">Sistem Internal Tertutup</span> — Khusus pendidik &amp; tenaga kependidikan. Gunakan <span class="font-medium text-disiplin-teks">Lupa kata sandi</span> atau hubungi Administrator jika terkendala akses.
+                        <span class="font-semibold text-disiplin-teks">Sistem Internal Tertutup</span> — Khusus pendidik & tenaga kependidikan. Gunakan <span class="font-medium text-disiplin-teks">Lupa kata sandi</span> atau hubungi Administrator jika terkendala akses.
                     </div>
                 </div>
             </div>
@@ -157,7 +157,7 @@
             {{-- Footer Alamat Sekolah --}}
             <footer class="mt-4 text-center text-[11px] leading-snug text-disiplin-langit">
                 <p class="font-medium text-white">
-                    Sistem Kehadiran &amp; Pembinaan Tata Tertib Siswa &bull; <span class="font-mono">NPSN {{ $pengaturanSekolah?->npsn ?? '10403473' }}</span>
+                    Sistem Kehadiran & Pembinaan Tata Tertib Siswa &bull; <span class="font-mono">NPSN {{ $pengaturanSekolah?->npsn ?? '10403473' }}</span>
                 </p>
                 <p class="mt-0.5 text-disiplin-langit">
                     {{ $pengaturanSekolah?->alamat_sekolah ?? 'Jalan Nurdin Kampung Lalang' }}, Kec. {{ $pengaturanSekolah?->kecamatan ?? 'Sungai Apit' }}, {{ $pengaturanSekolah?->kabupaten_kota ?? 'Kabupaten Siak' }}

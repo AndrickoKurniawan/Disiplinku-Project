@@ -181,7 +181,7 @@
                     <th>Kelas</th>
                     <th>Siswa</th>
                     <th class="text-center">Akumulasi Poin</th>
-                    <th>Jenjang &amp; Rekomendasi Sanksi</th>
+                    <th>Jenjang & Rekomendasi Sanksi</th>
                     <th class="text-right">Aksi Penerbitan</th>
                 </tr>
             </thead>
@@ -231,11 +231,11 @@
         <x-admin.tabel>
             <thead>
                 <tr>
-                    <th>Nomor &amp; Tanggal</th>
-                    <th>Siswa &amp; Kelas</th>
-                    <th>Jalur &amp; Tingkat</th>
+                    <th>Nomor & Tanggal</th>
+                    <th>Siswa & Kelas</th>
+                    <th>Jalur & Tingkat</th>
                     <th>Status Pelacakan</th>
-                    <th class="text-right">Aksi &amp; Cetak</th>
+                    <th class="text-right">Aksi & Cetak</th>
                 </tr>
             </thead>
             <tbody>

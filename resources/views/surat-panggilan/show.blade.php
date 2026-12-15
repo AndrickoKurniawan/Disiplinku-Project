@@ -49,13 +49,13 @@
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-medium text-slate-500 uppercase">Kelas &amp; Orang Tua/Wali</dt>
+                        <dt class="text-xs font-medium text-slate-500 uppercase">Kelas & Orang Tua/Wali</dt>
                         <dd class="mt-0.5 text-slate-700">
                             Kelas {{ $panggilan->kelas?->nama_kelas ?? '-' }} &bull; {{ $panggilan->siswa?->nama_ortu ?: '-' }}
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-medium text-slate-500 uppercase">Hari / Tanggal &amp; Waktu Pertemuan</dt>
+                        <dt class="text-xs font-medium text-slate-500 uppercase">Hari / Tanggal & Waktu Pertemuan</dt>
                         <dd class="mt-0.5 font-semibold text-slate-800">
                             {{ $panggilan->tanggal_pertemuan?->format('d/m/Y') }} &bull; {{ $panggilan->jam_pertemuan }}
                         </dd>
@@ -126,7 +126,7 @@
                     />
 
                     <x-admin.button type="submit" class="w-full">
-                        Simpan Status &amp; Hasil
+                        Simpan Status & Hasil
                     </x-admin.button>
                 </form>
 

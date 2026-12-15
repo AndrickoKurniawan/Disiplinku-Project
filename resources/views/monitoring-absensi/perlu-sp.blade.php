@@ -42,11 +42,11 @@
             <tr>
                 <th>Kelas</th>
                 <th>Siswa</th>
-                <th>Mata Pelajaran &amp; Guru</th>
+                <th>Mata Pelajaran & Guru</th>
                 <th class="text-center">Total Alfa</th>
                 <th class="text-center">Batas Aturan</th>
                 <th class="text-center">Rekomendasi SP</th>
-                <th>Tindakan &amp; Panggilan Ortu</th>
+                <th>Tindakan & Panggilan Ortu</th>
                 <th class="text-right">Aksi</th>
             </tr>
         </thead>

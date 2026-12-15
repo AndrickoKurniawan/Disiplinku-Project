@@ -8,7 +8,7 @@
 @section('breadcrumb')
     <a href="{{ route('admin.dashboard') }}" class="hover:text-zamrud">Admin</a>
     <span>/</span>
-    <a href="{{ route('admin.aturan-sanksi.index') }}" class="hover:text-zamrud">Aturan SP &amp; Sanksi</a>
+    <a href="{{ route('admin.aturan-sanksi.index') }}" class="hover:text-zamrud">Aturan SP & Sanksi</a>
     <span>/</span>
     <span class="font-medium text-zamrud">{{ $mode }} SP</span>
 @endsection

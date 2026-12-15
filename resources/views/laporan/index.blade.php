@@ -6,7 +6,7 @@
 @section('breadcrumb')
     <a href="{{ route($prefixRute.'.dashboard') }}" class="hover:text-zamrud">{{ $labelPeran }}</a>
     <span>/</span>
-    <span class="font-medium text-zamrud">Laporan &amp; Export</span>
+    <span class="font-medium text-zamrud">Laporan & Export</span>
 @endsection
 
 @section('content')
@@ -22,7 +22,7 @@
     @endphp
 
     <x-admin.header
-        judul="Laporan &amp; Export Resmi Sekolah"
+        judul="Laporan & Export Resmi Sekolah"
         subjudul="Unduh laporan dalam format Microsoft Excel (.xlsx) atau cetak dokumen PDF dengan Kop Surat resmi SMP Negeri 2 Sungai Apit.">
         <x-admin.button :href="route($prefixRute.'.laporan.excel', $queryExport)" variant="primary">
             Unduh Excel (.xlsx)
@@ -52,7 +52,7 @@
     </div>
 
     {{-- Panel Filter Semester, Kelas, Mapel (Opsional), dan Rentang Tanggal --}}
-    <x-admin.card judul="Filter Periode &amp; Cakupan Laporan">
+    <x-admin.card judul="Filter Periode & Cakupan Laporan">
         <form method="GET" action="{{ route($prefixRute.'.laporan.index') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
             <input type="hidden" name="jenis" value="{{ $jenis }}">
 
@@ -115,7 +115,7 @@
                     <th class="w-12 text-center">No.</th>
                     <th>Kelas</th>
                     <th>Siswa</th>
-                    <th>Mata Pelajaran &amp; Guru</th>
+                    <th>Mata Pelajaran & Guru</th>
                     <th class="text-center">Sesi</th>
                     <th class="text-center">Hadir</th>
                     <th class="text-center">S</th>
@@ -236,8 +236,8 @@
                     <thead>
                         <tr>
                             <th class="w-12 text-center">No.</th>
-                            <th>Nomor Surat &amp; Tanggal</th>
-                            <th>Siswa &amp; Kelas</th>
+                            <th>Nomor Surat & Tanggal</th>
+                            <th>Siswa & Kelas</th>
                             <th>Jalur / Tingkat</th>
                             <th>Dasar Penerbitan</th>
                             <th class="text-right">Status Pelacakan</th>
@@ -288,10 +288,10 @@
                     <thead>
                         <tr>
                             <th class="w-12 text-center">No.</th>
-                            <th>Nomor &amp; Tanggal Surat</th>
-                            <th>Siswa &amp; Kelas</th>
+                            <th>Nomor & Tanggal Surat</th>
+                            <th>Siswa & Kelas</th>
                             <th>Jadwal Pertemuan</th>
-                            <th>Tempat &amp; Keperluan Umum</th>
+                            <th>Tempat & Keperluan Umum</th>
                             <th class="text-right">Status Kehadiran</th>
                         </tr>
                     </thead>

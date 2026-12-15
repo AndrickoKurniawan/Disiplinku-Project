@@ -69,8 +69,8 @@
             <tr>
                 <th class="w-40">Waktu</th>
                 <th class="w-52">Pengguna</th>
-                <th class="w-44">Modul &amp; Aksi</th>
-                <th>Deskripsi Aktivitas &amp; Perubahan Data</th>
+                <th class="w-44">Modul & Aksi</th>
+                <th>Deskripsi Aktivitas & Perubahan Data</th>
                 <th class="w-32">Alamat IP</th>
             </tr>
         </thead>

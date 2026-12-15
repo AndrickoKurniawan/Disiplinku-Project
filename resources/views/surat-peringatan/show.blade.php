@@ -53,7 +53,7 @@
                         <dd class="mt-0.5 font-semibold text-slate-800">{{ $surat->siswa?->nama_siswa ?? '-' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-medium text-slate-500 uppercase">NIS / NISN &amp; Kelas</dt>
+                        <dt class="text-xs font-medium text-slate-500 uppercase">NIS / NISN & Kelas</dt>
                         <dd class="mt-0.5 text-slate-700">
                             {{ $surat->siswa?->nis ?? '-' }} / {{ $surat->siswa?->nisn ?: '-' }} &bull; Kelas {{ $surat->kelas?->nama_kelas ?? '-' }}
                         </dd>
@@ -68,7 +68,7 @@
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-medium text-slate-500 uppercase">Jalur &amp; Dasar Sanksi</dt>
+                        <dt class="text-xs font-medium text-slate-500 uppercase">Jalur & Dasar Sanksi</dt>
                         <dd class="mt-0.5 font-medium text-slate-800">
                             @if ($surat->jalur === 'alfa')
                                 Jalur Alfa Mapel ({{ $surat->jumlah_alfa_saat_terbit }} Alfa pada {{ $surat->mapel?->nama_mapel ?? '-' }})

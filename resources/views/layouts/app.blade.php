@@ -75,7 +75,7 @@
             <footer class="border-t border-slate-200 bg-white px-4 py-3.5 text-xs text-slate-500 sm:px-6 lg:px-8">
                 <div class="flex w-full flex-col items-center justify-between gap-1.5 text-center sm:flex-row sm:gap-2 sm:text-left">
                     <span>
-                        <strong class="font-semibold text-zamrud">Disiplinku</strong> — Sistem Manajemen Kehadiran &amp; Kedisiplinan Siswa
+                        <strong class="font-semibold text-zamrud">Disiplinku</strong> — Sistem Manajemen Kehadiran & Kedisiplinan Siswa
                     </span>
                     <span>
                         {{ $pengaturanSekolah?->nama_sekolah ?? 'SMP Negeri 2 Sungai Apit' }} (NPSN {{ $pengaturanSekolah?->npsn ?? '10403473' }})

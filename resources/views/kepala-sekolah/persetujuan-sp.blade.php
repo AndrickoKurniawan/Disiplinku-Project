@@ -11,7 +11,7 @@
 
 @section('content')
     <x-admin.header
-        judul="Pemantauan &amp; Pengesahan SP Tingkat Lanjut (SP 2 / SP 3)"
+        judul="Pemantauan & Pengesahan SP Tingkat Lanjut (SP 2 / SP 3)"
         subjudul="Tinjauan eksekutif terhadap Surat Peringatan tingkat lanjut, skorsing edukatif, dan musyawarah orang tua.">
     </x-admin.header>
 
@@ -40,11 +40,11 @@
     <x-admin.tabel>
         <thead>
             <tr>
-                <th>Nomor &amp; Tanggal</th>
-                <th>Siswa &amp; Kelas</th>
-                <th>Tingkat &amp; Dasar</th>
-                <th>Status &amp; Pengesahan</th>
-                <th class="w-80">Catatan &amp; Pengesahan Kepala Sekolah</th>
+                <th>Nomor & Tanggal</th>
+                <th>Siswa & Kelas</th>
+                <th>Tingkat & Dasar</th>
+                <th>Status & Pengesahan</th>
+                <th class="w-80">Catatan & Pengesahan Kepala Sekolah</th>
             </tr>
         </thead>
         <tbody>

@@ -6,7 +6,7 @@
 @section('breadcrumb')
     <a href="{{ route('admin.dashboard') }}" class="hover:text-zamrud">Admin</a>
     <span>/</span>
-    <span class="font-medium text-zamrud">Aturan SP &amp; Sanksi</span>
+    <span class="font-medium text-zamrud">Aturan SP & Sanksi</span>
 @endsection
 
 @section('content')

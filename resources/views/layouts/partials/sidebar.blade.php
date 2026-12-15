@@ -385,7 +385,7 @@
                         <span class="{{ $profilAktif ? 'text-emas' : 'text-emerald-200/80 group-hover:text-emas-light' }}">
                             @include('layouts.partials.nav-icon', ['name' => 'user'])
                         </span>
-                        <span class="truncate">Profil &amp; Ubah Sandi</span>
+                        <span class="truncate">Profil & Ubah Sandi</span>
                     </a>
                 </li>
             </ul>

@@ -21,7 +21,7 @@
         </x-admin.card>
     @elseif ($daftarPengampu->isEmpty())
         <x-admin.card>
-            <p class="py-6 text-center text-sm text-slate-500">Anda belum memiliki penugasan kelas &amp; mata pelajaran pada semester aktif ini.</p>
+            <p class="py-6 text-center text-sm text-slate-500">Anda belum memiliki penugasan kelas & mata pelajaran pada semester aktif ini.</p>
         </x-admin.card>
     @else
         <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

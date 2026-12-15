@@ -56,7 +56,7 @@
             <x-admin.card judul="Informasi Kejadian & Pasal Pelanggaran">
                 <div class="grid gap-4 text-sm sm:grid-cols-2">
                     <div>
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Tanggal &amp; Waktu Kejadian</p>
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Tanggal & Waktu Kejadian</p>
                         <p class="mt-1 font-medium text-slate-800">
                             {{ $kasus->tanggal_kejadian?->translatedFormat('d F Y') }}
                             @if ($kasus->waktu_kejadian)
@@ -83,7 +83,7 @@
                     </div>
                     @if ($kasus->pengampu)
                         <div class="sm:col-span-2">
-                            <p class="text-xs font-semibold text-slate-500 uppercase">Kelas &amp; Mapel Terkait</p>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Kelas & Mapel Terkait</p>
                             <p class="mt-1 font-medium text-slate-800">
                                 {{ $kasus->pengampu->kelas?->nama_kelas ?? '-' }} — {{ $kasus->pengampu->mapel?->nama_mapel ?? '-' }}
                             </p>

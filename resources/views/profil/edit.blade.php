@@ -6,7 +6,7 @@
 @section('breadcrumb')
     <a href="{{ route('dashboard') }}" class="hover:text-zamrud">Beranda</a>
     <span>/</span>
-    <span class="font-medium text-zamrud">Profil &amp; Ubah Sandi</span>
+    <span class="font-medium text-zamrud">Profil & Ubah Sandi</span>
 @endsection
 
 @section('content')
@@ -88,7 +88,7 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div class="sm:col-span-2">
                             <label for="nama_lengkap" class="block text-xs font-semibold text-slate-700">
-                                Nama Lengkap &amp; Gelar
+                                Nama Lengkap & Gelar
                             </label>
                             <input id="nama_lengkap"
                                    name="nama_lengkap"

@@ -82,7 +82,7 @@
                     </label>
                     <select id="kandidat_key" name="kandidat_key" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-zamrud focus:outline-none focus:ring-2 focus:ring-zamrud/20">
-                        <option value="">-- Pilih Siswa &amp; Mata Pelajaran Pemicu --</option>
+                        <option value="">-- Pilih Siswa & Mata Pelajaran Pemicu --</option>
                         @foreach ($kandidatAlfa as $row)
                             @php
                                 $key = $row->siswa_id . ':' . $row->mapel_id . ':' . $row->semester_id;
@@ -213,7 +213,7 @@
                     Batal
                 </x-admin.button>
                 <x-admin.button type="submit">
-                    Terbitkan &amp; Simpan Surat Peringatan
+                    Terbitkan & Simpan Surat Peringatan
                 </x-admin.button>
             </div>
         </form>

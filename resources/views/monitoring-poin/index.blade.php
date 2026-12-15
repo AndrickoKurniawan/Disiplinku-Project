@@ -6,12 +6,12 @@
 @section('breadcrumb')
     <a href="{{ route($prefixRute.'.dashboard') }}" class="hover:text-zamrud">{{ $labelPeran }}</a>
     <span>/</span>
-    <span class="font-medium text-zamrud">Monitoring Poin &amp; Sanksi</span>
+    <span class="font-medium text-zamrud">Monitoring Poin & Sanksi</span>
 @endsection
 
 @section('content')
     <x-admin.header
-        judul="Monitoring Poin Pelanggaran Tahunan &amp; Sanksi Bertahap"
+        judul="Monitoring Poin Pelanggaran Tahunan & Sanksi Bertahap"
         subjudul="Akumulasi poin tahun ajaran dari v_poin_pelanggaran_tahunan (batas maks {{ $batasPoinMaks }} poin) dan antrean wajib sanksi dari v_perlu_sanksi_poin.">
         <x-admin.button :href="route($prefixRute.'.kasus.index')" variant="secondary">Daftar Kasus</x-admin.button>
         <x-admin.button :href="route($prefixRute.'.kasus.create')">+ Catat Pelanggaran</x-admin.button>
@@ -176,7 +176,7 @@
                     <th>Kelas</th>
                     <th>Siswa</th>
                     <th class="text-center">Total Poin</th>
-                    <th>Jenjang &amp; Sanksi Wajib</th>
+                    <th>Jenjang & Sanksi Wajib</th>
                     <th>Penanggung Jawab</th>
                     <th>Kewajiban Tindak Lanjut</th>
                     @if ($prefixRute !== 'admin')

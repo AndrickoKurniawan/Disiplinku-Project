@@ -35,7 +35,7 @@
         @csrf
 
         {{-- Bagian 1: Pasal Pelanggaran & Waktu/Lokasi --}}
-        <x-admin.card judul="1. Informasi Pasal Pelanggaran &amp; Kejadian">
+        <x-admin.card judul="1. Informasi Pasal Pelanggaran & Kejadian">
             <div class="grid gap-4 md:grid-cols-2">
                 <div class="md:col-span-2">
                     <label for="jenis_pelanggaran_id" class="mb-1.5 block text-xs font-semibold text-slate-700">
@@ -112,7 +112,7 @@
                     <div class="md:col-span-2">
                         <x-admin.select
                             name="pengampu_id"
-                            label="Kelas &amp; Mata Pelajaran Terkait (Jika Terjadi Saat Jam Pelajaran)"
+                            label="Kelas & Mata Pelajaran Terkait (Jika Terjadi Saat Jam Pelajaran)"
                             :value="old('pengampu_id')"
                             :options="$daftarPengampu->mapWithKeys(fn ($pg) => [$pg->id => ($pg->kelas?->nama_kelas ?? '-') . ' — ' . ($pg->mapel?->nama_mapel ?? '-')])->toArray()"
                             placeholder="Tidak terikat mapel tertentu"

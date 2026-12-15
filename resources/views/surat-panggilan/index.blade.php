@@ -65,12 +65,12 @@
     <x-admin.tabel>
         <thead>
             <tr>
-                <th>Nomor &amp; Tgl Surat</th>
-                <th>Siswa &amp; Orang Tua</th>
-                <th>Jadwal &amp; Tempat Pertemuan</th>
-                <th>Keperluan &amp; Pejabat Penemu</th>
+                <th>Nomor & Tgl Surat</th>
+                <th>Siswa & Orang Tua</th>
+                <th>Jadwal & Tempat Pertemuan</th>
+                <th>Keperluan & Pejabat Penemu</th>
                 <th class="text-center">Status</th>
-                <th class="text-right">Aksi &amp; PDF</th>
+                <th class="text-right">Aksi & PDF</th>
             </tr>
         </thead>
         <tbody>

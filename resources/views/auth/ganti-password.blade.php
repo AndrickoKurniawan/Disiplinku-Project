@@ -71,7 +71,7 @@
 
                 <button type="submit"
                         class="mt-2 flex w-full items-center justify-center rounded-xl bg-zamrud px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-zamrud-light">
-                    Simpan Kata Sandi &amp; Lanjutkan
+                    Simpan Kata Sandi & Lanjutkan
                 </button>
             </form>
 
