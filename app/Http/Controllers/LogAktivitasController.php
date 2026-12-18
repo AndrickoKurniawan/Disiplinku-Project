@@ -31,17 +31,23 @@ class LogAktivitasController extends Controller
             [$tanggalMulai, $tanggalSelesai] = [$tanggalSelesai, $tanggalMulai];
         }
 
+        $tampilkanLogSensitif = $prefixRute === 'admin' && $user->hasRole('admin');
+
         $query = LogAktivitas::query()
             ->with('user.roles')
+            ->when(! $tampilkanLogSensitif, fn ($q) => $q->tanpaAktivitasPassword())
             ->when($userId > 0, fn ($q) => $q->where('user_id', $userId))
             ->when($modul !== '', fn ($q) => $q->where('modul', $modul))
             ->when($tanggalMulai !== null, fn ($q) => $q->whereDate('created_at', '>=', $tanggalMulai))
             ->when($tanggalSelesai !== null, fn ($q) => $q->whereDate('created_at', '<=', $tanggalSelesai))
-            ->when($kataKunci !== '', function ($q) use ($kataKunci): void {
-                $q->where(function ($sub) use ($kataKunci): void {
+            ->when($kataKunci !== '', function ($q) use ($kataKunci, $tampilkanLogSensitif): void {
+                $q->where(function ($sub) use ($kataKunci, $tampilkanLogSensitif): void {
                     $sub->where('aksi', 'like', "%{$kataKunci}%")
-                        ->orWhere('deskripsi', 'like', "%{$kataKunci}%")
-                        ->orWhere('ip_address', 'like', "%{$kataKunci}%");
+                        ->orWhere('deskripsi', 'like', "%{$kataKunci}%");
+
+                    if ($tampilkanLogSensitif) {
+                        $sub->orWhere('ip_address', 'like', "%{$kataKunci}%");
+                    }
                 });
             });
 
@@ -51,12 +57,21 @@ class LogAktivitasController extends Controller
             ->paginate(25)
             ->withQueryString();
 
+        if (! $tampilkanLogSensitif) {
+            $daftarLog->getCollection()->transform(function (LogAktivitas $log): LogAktivitas {
+                $log->ip_address = null;
+
+                return $log;
+            });
+        }
+
         $daftarPengguna = User::query()
             ->with('roles')
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'role']);
 
         $daftarModul = LogAktivitas::query()
+            ->when(! $tampilkanLogSensitif, fn ($q) => $q->tanpaAktivitasPassword())
             ->whereNotNull('modul')
             ->where('modul', '<>', '')
             ->distinct()
@@ -74,6 +89,7 @@ class LogAktivitasController extends Controller
             'kataKunci' => $kataKunci,
             'tanggalMulai' => $tanggalMulai,
             'tanggalSelesai' => $tanggalSelesai,
+            'tampilkanLogSensitif' => $tampilkanLogSensitif,
         ]);
     }
 

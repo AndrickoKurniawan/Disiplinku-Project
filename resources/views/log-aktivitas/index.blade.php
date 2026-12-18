@@ -53,7 +53,7 @@
                 name="q"
                 label="Kata Kunci"
                 :value="$kataKunci"
-                placeholder="Aksi, deskripsi, atau IP..."
+                :placeholder="$tampilkanLogSensitif ? 'Aksi, deskripsi, atau IP...' : 'Aksi atau deskripsi...'"
             />
 
             <div class="flex gap-2">
@@ -71,7 +71,9 @@
                 <th class="w-52">Pengguna</th>
                 <th class="w-44">Modul & Aksi</th>
                 <th>Deskripsi Aktivitas & Perubahan Data</th>
+                @if ($tampilkanLogSensitif)
                 <th class="w-32">Alamat IP</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -124,13 +126,15 @@
                             </details>
                         @endif
                     </td>
+                    @if ($tampilkanLogSensitif)
                     <td class="font-mono text-xs text-slate-500">
                         {{ $log->ip_address ?: '-' }}
                     </td>
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="py-10 text-center text-xs text-slate-500">
+                    <td colspan="{{ $tampilkanLogSensitif ? 5 : 4 }}" class="py-10 text-center text-xs text-slate-500">
                         Tidak ditemukan riwayat aktivitas sistem yang sesuai dengan kriteria filter.
                     </td>
                 </tr>

@@ -197,7 +197,7 @@
             : '-';
     @endphp
 
-    @include('pdf.partials.kop-surat', ['pengaturan' => $pengaturan])
+    @include('pdf.partials.kop-surat', ['pengaturan' => $pengaturan, 'landscapeKop' => true])
 
     <div class="judul-laporan">
         <h1>Matriks Ketidakhadiran Bulanan Mata Pelajaran</h1>

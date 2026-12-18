@@ -49,7 +49,9 @@ Route::middleware('guest')->group(function (): void {
         ->name('password.email');
 
     Route::get('/reset-sandi/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-sandi', [PasswordResetController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-sandi', [PasswordResetController::class, 'resetPassword'])
+        ->middleware('throttle:10,1')
+        ->name('password.update');
 });
 
 Route::middleware('auth')->group(function (): void {

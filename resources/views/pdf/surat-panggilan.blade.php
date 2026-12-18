@@ -4,21 +4,21 @@
     <meta charset="utf-8">
     <title>Surat Panggilan Orang Tua - {{ $panggilan->nomor_surat }}</title>
     <style>
-        /* Pengaturan kertas F4 Portrait dan margin halaman (urutan: atas kanan bawah kiri) */
+        /* Pengaturan kertas F4 Portrait dengan margin kiri & kanan sama (2cm) */
         @page {
             size: 215mm 330mm;
-            margin: 1.5cm 2cm 2cm 2.5cm;
+            margin: 1.3cm 2cm 1.4cm 2cm;
         }
 
         @page :first {
-            margin-top: 1.5cm;
+            margin-top: 1.3cm;
         }
 
         /* Huruf dan jarak baris dasar isi surat */
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 11.5pt;
-            line-height: 1.5;
+            line-height: 1.4;
             color: #000000;
             margin: 0;
             padding: 0;
@@ -34,8 +34,7 @@
         .kop-foto-wrapper {
             width: 100%;
             text-align: center;
-            /* Jarak bawah kop surat ke blok Nomor/Tanggal = 13.5pt (1 spasi); atas/kanan/kiri = 0 */
-            margin: 0 0 13.5pt 0;
+            margin: 0 0 11pt 0;
             padding: 0;
         }
 
@@ -44,15 +43,13 @@
             width: 100%;
             height: auto;
             display: block;
-            /* Jika file gambar punya ruang putih bawaan di tepi atas/bawah,
-               bisa diganti misalnya: margin: -0.3cm auto -0.2cm auto; */
             margin: 0 auto;
         }
 
         /* Blok Nomor, Lampiran, Perihal, dan tanggal surat */
         .tabel-meta {
             width: 100%;
-            margin: 0 0 13.5pt 0;
+            margin: 0 0 11pt 0;
         }
         .tabel-meta td {
             vertical-align: top;
@@ -62,22 +59,22 @@
 
         /* Blok alamat tujuan surat */
         .tujuan-box {
-            margin: 12px 0 18px 0;
+            margin: 10px 0 14px 0;
         }
 
         /* Paragraf isi surat rata kiri-kanan */
         .paragraf {
             text-align: justify;
-            margin: 0 0 10px 0;
+            margin: 0 0 8.5px 0;
         }
 
         /* Tabel rincian identitas siswa dan jadwal pertemuan */
         .tabel-rincian {
             width: 100%;
-            margin: 6px 0 12px 22px;
+            margin: 5px 0 10px 22px;
         }
         .tabel-rincian td {
-            padding: 2.5px 4px;
+            padding: 2px 4px;
             vertical-align: top;
             font-size: 11.5pt;
         }
@@ -89,20 +86,30 @@
             text-align: center;
         }
 
-        /* Tabel pembungkus area tanda tangan dua kolom */
+        /* Tabel pembungkus area tanda tangan dua kolom simetris */
         .tabel-ttd {
             width: 100%;
-            margin-top: 26px;
+            table-layout: fixed;
+            margin-top: 20px;
             page-break-inside: avoid; /* Mencegah blok tanda tangan terpotong antar halaman */
         }
         .tabel-ttd td {
             padding: 0;
             vertical-align: top;
-            font-size: 11.5pt;
+            font-size: 11pt;
         }
 
-        /* Sel kanan yang mendorong blok tanda tangan rapat ke tepi kanan */
+        /* Kolom tanda tangan kiri berjarak 1cm dari margin kiri (total 3cm dari tepi kiri kertas) */
+        .tabel-ttd td.kolom-ttd-kiri {
+            width: 50%;
+            padding-left: 1cm;
+            text-align: left;
+        }
+
+        /* Kolom tanda tangan kanan berjarak 1cm dari margin kanan (total 3cm dari tepi kanan kertas) */
         .tabel-ttd td.kolom-ttd-kanan {
+            width: 50%;
+            padding-right: 1cm;
             text-align: right;
         }
 
@@ -115,7 +122,7 @@
 
         /* Ruang kosong untuk tanda tangan basah dan stempel */
         .ruang-ttd {
-            height: 68px;
+            height: 54px;
         }
 
         /* Nama pejabat bergaris bawah tebal */
@@ -155,9 +162,29 @@
         $namaKepsek = $pengaturan->nama_kepala_sekolah ?: '........................................';
         $nipKepsek = $pengaturan->nip_kepala_sekolah ?: '-';
 
-        $namaPejabatPenerbit = $panggilan->pembuat?->guru?->nama_lengkap
-            ?: ($panggilan->pembuat?->nama_lengkap ?: '........................................');
-        $nipPejabatPenerbit = $panggilan->pembuat?->guru?->nip ?: '-';
+        $userPembuat = $panggilan->pembuat;
+        $namaPejabatPenerbit = $userPembuat?->guru?->nama_lengkap
+            ?: ($userPembuat?->nama_lengkap ?: '........................................');
+        $nipPejabatPenerbit = $userPembuat?->guru?->nip ?: '-';
+
+        $rolePembuat = strtolower(trim((string) (
+            $userPembuat?->role
+            ?? $userPembuat?->peran
+            ?? $userPembuat?->jenis_akun
+            ?? $userPembuat?->guru?->jabatan
+            ?? ''
+        )));
+        if ($rolePembuat === '' && $userPembuat && method_exists($userPembuat, 'getRoleNames')) {
+            $rolePembuat = strtolower((string) ($userPembuat->getRoleNames()->first() ?? ''));
+        }
+
+        $labelPenandaTangan = match (true) {
+            in_array($rolePembuat, ['bk', 'guru_bk', 'guru bk', 'konselor'], true)
+                || str_contains($rolePembuat, 'bk') => 'Guru BK,',
+            in_array($rolePembuat, ['wali_kelas', 'wali kelas'], true)
+                || str_contains($rolePembuat, 'wali') => 'Wali Kelas,',
+            default => 'Guru BK / Wali Kelas,',
+        };
     @endphp
 
     @include('pdf.partials.kop-surat', ['pengaturan' => $pengaturan])
@@ -265,7 +292,7 @@
 
     <table class="tabel-ttd">
         <tr>
-            <td style="width: 50%; text-align: left;">
+            <td class="kolom-ttd-kiri">
                 <div class="isi-ttd">
                     <div>Mengetahui,</div>
                     <div>Kepala {{ $namaSekolahFormal }}</div>
@@ -274,10 +301,10 @@
                     <div>NIP. {{ $nipKepsek }}</div>
                 </div>
             </td>
-            <td class="kolom-ttd-kanan" style="width: 50%;">
+            <td class="kolom-ttd-kanan">
                 <div class="isi-ttd">
                     <div>{{ $kotaSurat }}, {{ $formatTanggalIndo($panggilan->tanggal_surat) }}</div>
-                    <div>Guru BK / Wali Kelas,</div>
+                    <div>{{ $labelPenandaTangan }}</div>
                     <div class="ruang-ttd"></div>
                     <div class="nama-pejabat">{{ $namaPejabatPenerbit }}</div>
                     <div>NIP. {{ $nipPejabatPenerbit }}</div>

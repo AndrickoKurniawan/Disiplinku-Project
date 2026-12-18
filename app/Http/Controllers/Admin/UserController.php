@@ -138,10 +138,18 @@ class UserController extends Controller
             'password_diubah_pada' => null,
         ]);
 
-        DB::table('sessions')->where('user_id', $user->id)->when(
-            $user->is($request->user()),
-            fn ($q) => $q->where('id', '!=', $request->session()->getId()),
-        )->delete();
+        if (config('session.driver') === 'database') {
+            DB::table('sessions')->where('user_id', $user->id)->when(
+                $user->is($request->user()),
+                fn ($q) => $q->where('id', '!=', $request->session()->getId()),
+            )->delete();
+        }
+
+        if (filled($user->email)) {
+            DB::table('password_reset_tokens')
+                ->whereRaw('LOWER(email) = ?', [strtolower(trim($user->email))])
+                ->delete();
+        }
 
         $this->catat('RESET_PASSWORD', self::MODUL, "Mereset kata sandi akun {$user->username}.", $user);
 

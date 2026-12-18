@@ -58,10 +58,14 @@ class AppServiceProvider extends ServiceProvider
 
             if ($authUser instanceof User) {
                 try {
-                    $query = LogAktivitas::query()->with('user')->latest();
+                    $query = LogAktivitas::query()
+                        ->with('user')
+                        ->tanpaAutentikasi()
+                        ->latest();
 
                     if (! $authUser->hasRole('admin')) {
-                        $query->where('user_id', $authUser->id);
+                        $query->where('user_id', $authUser->id)
+                            ->tanpaAktivitasPassword();
                     }
 
                     $logAktivitasTopbar = $query->take(6)->get();

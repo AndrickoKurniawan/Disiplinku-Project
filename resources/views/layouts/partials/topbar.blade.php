@@ -39,7 +39,7 @@
             @endif
         </div>
 
-        {{-- Dropdown Riwayat Aktivitas (Semua Peran) --}}
+        {{-- Dropdown Riwayat Aktivitas (Selain Login & Logout) --}}
         @if ($authUser && isset($logAktivitasTopbar))
             @php
                 $isAdminRole = $authUser->hasRole('admin');
@@ -75,32 +75,19 @@
                         @endif
                     </div>
 
-                    {{-- Daftar 6 Aktivitas Terbaru --}}
+                    {{-- Daftar 6 Aktivitas Terbaru (Selain Login & Logout) --}}
                     <div class="max-h-96 divide-y divide-slate-100 overflow-y-auto">
                         @forelse ($logAktivitasTopbar as $log)
                             @php
-                                $aksiUpper = strtoupper((string) $log->aksi);
-                                $isLogin = str_contains($aksiUpper, 'LOGIN');
-                                $isLogout = str_contains($aksiUpper, 'LOGOUT');
-                                $isLoginAtauLogout = in_array($aksiUpper, ['LOGIN', 'LOGOUT'], true);
-                                $ringkasanPerangkat = $isLoginAtauLogout ? $log->ringkasanPerangkat() : null;
-                                $tampilkanInfoPerangkat = $isLoginAtauLogout && ($ringkasanPerangkat !== null || filled($log->ip_address));
+                                $ringkasanPerangkat = $log->ringkasanPerangkat();
+                                $tampilkanInfoPerangkat = $ringkasanPerangkat !== null || filled($log->ip_address);
+                                $namaPelaku = $log->user?->nama_lengkap ?? 'Sistem';
                             @endphp
                             <div class="flex items-start gap-3 px-4 py-3 transition hover:bg-disiplin-input/60">
-                                <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $isLogin ? 'bg-emerald-50 text-emerald-600' : ($isLogout ? 'bg-status-peringatan-bg text-status-peringatan-teks' : 'bg-status-info-bg text-status-info-teks') }}">
-                                    @if ($isLogin)
-                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-                                        </svg>
-                                    @elseif ($isLogout)
-                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
-                                        </svg>
-                                    @else
-                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                        </svg>
-                                    @endif
+                                <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-status-info-bg text-status-info-teks">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                    </svg>
                                 </div>
 
                                 <div class="min-w-0 flex-1">
@@ -108,30 +95,32 @@
                                         <p class="truncate text-sm font-semibold text-disiplin-teks">
                                             {{ ucwords(strtolower(str_replace('_', ' ', $log->aksi))) }}
                                         </p>
-                                        @if ($isAdminRole)
-                                            <span class="shrink-0 text-[11px] font-medium text-disiplin-subteks">
-                                                {{ $log->user?->nama_lengkap ?? 'Sistem' }}
-                                            </span>
-                                        @endif
+                                        <span class="shrink-0 text-[11px] font-medium text-disiplin-subteks">
+                                            {{ $namaPelaku }}
+                                        </span>
                                     </div>
-                                    @if ($tampilkanInfoPerangkat)
-                                        <div class="mt-0.5 space-y-0.5">
-                                            @if ($ringkasanPerangkat !== null)
-                                                <p class="truncate text-xs text-disiplin-subteks italic">
-                                                    {{ $ringkasanPerangkat }}
-                                                </p>
-                                            @endif
-                                            @if (filled($log->ip_address))
-                                                <p class="truncate text-xs text-disiplin-subteks italic">
-                                                    {{ $log->ip_address }}
-                                                </p>
-                                            @endif
-                                        </div>
-                                    @else
+
+                                    @if (filled($log->deskripsi))
                                         <p class="mt-0.5 text-xs leading-relaxed text-disiplin-subteks italic">
                                             {{ $log->deskripsi }}
                                         </p>
                                     @endif
+
+                                    @if ($tampilkanInfoPerangkat)
+                                        <div class="mt-1 space-y-0.5 border-t border-slate-100 pt-1">
+                                            @if ($ringkasanPerangkat !== null)
+                                                <p class="truncate text-[11px] text-disiplin-subteks italic">
+                                                    {{ $ringkasanPerangkat }}
+                                                </p>
+                                            @endif
+                                            @if (filled($log->ip_address))
+                                                <p class="truncate text-[11px] text-disiplin-subteks italic">
+                                                    {{ $log->ip_address }}
+                                                </p>
+                                            @endif
+                                        </div>
+                                    @endif
+
                                     <p class="mt-1.5 text-right font-mono text-[11px] text-slate-400">
                                         {{ $log->created_at?->translatedFormat('H:i:s • l, d F Y') }}
                                     </p>

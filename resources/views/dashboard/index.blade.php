@@ -155,7 +155,7 @@
                         class="inline-flex items-center gap-1.5 rounded-xl bg-sky-100 px-3.5 py-2 text-xs font-bold text-disiplin-biru ring-1 ring-sky-200/80 shadow-xs transition hover:bg-sky-200">
                             <span>Pengaturan Sekolah</span>
                         </a>
-                    @elseif ($isGuruMapelMurni && \Illuminate\Support\Facades\Route::has('guru-mapel.absensi.index'))
+                    @elseif (($isGuruMapelMurni || ($prefixRute === 'wali-kelas' && $authUser->hasRole('guru_mapel'))) && \Illuminate\Support\Facades\Route::has('guru-mapel.absensi.index'))
                         <a href="{{ route('guru-mapel.absensi.index') }}"
                         class="inline-flex items-center gap-1.5 rounded-xl bg-sky-100 px-3.5 py-2 text-xs font-bold text-disiplin-biru ring-1 ring-sky-200/80 shadow-xs transition hover:bg-sky-200">
                             <span>Input Absensi</span>

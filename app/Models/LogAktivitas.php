@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -62,6 +63,37 @@ class LogAktivitas extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Saring agar aktivitas login dan logout tidak ikut ditampilkan.
+     */
+    public function scopeTanpaAutentikasi(Builder $query): Builder
+    {
+        return $query->whereRaw("LOWER(aksi) NOT IN ('login', 'logout')");
+    }
+
+    /**
+     * Daftar aksi sensitif terkait kata sandi (hanya untuk Admin).
+     *
+     * @var array<int, string>
+     */
+    public const AKSI_PASSWORD = [
+        'UBAH_PASSWORD',
+        'WAJIB_GANTI_PASSWORD',
+        'RESET_PASSWORD',
+        'RESET_PASSWORD_EMAIL',
+        'MINTA_RESET_PASSWORD',
+    ];
+
+    /**
+     * Saring agar aktivitas kata sandi tidak ikut ditampilkan ke non-admin.
+     */
+    public function scopeTanpaAktivitasPassword(Builder $query): Builder
+    {
+        $placeholders = implode(', ', array_fill(0, count(self::AKSI_PASSWORD), '?'));
+
+        return $query->whereRaw("UPPER(aksi) NOT IN ({$placeholders})", self::AKSI_PASSWORD);
     }
 
     /**

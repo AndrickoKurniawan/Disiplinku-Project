@@ -4,21 +4,21 @@
     <meta charset="utf-8">
     <title>{{ $surat->judulDokumen() }} - {{ $surat->nomor_surat }}</title>
     <style>
-        /* Pengaturan kertas F4 Portrait dan margin halaman (urutan: atas kanan bawah kiri) */
+        /* Pengaturan kertas F4 Portrait dengan margin kiri & kanan sama (2cm) */
         @page {
             size: 215mm 330mm;
-            margin: 1.5cm 2cm 2cm 2.5cm;
+            margin: 1.3cm 2cm 1.4cm 2cm;
         }
 
         @page :first {
-            margin-top: 1.5cm;
+            margin-top: 1.3cm;
         }
 
         /* Huruf dan jarak baris dasar isi surat */
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 11.5pt;
-            line-height: 1.45;
+            line-height: 1.4;
             color: #000000;
             margin: 0;
             padding: 0;
@@ -34,8 +34,7 @@
         .kop-foto-wrapper {
             width: 100%;
             text-align: center;
-            /* Jarak bawah kop surat ke judul surat = 13.5pt (1 spasi); atas/kanan/kiri = 0 */
-            margin: 0 0 13.5pt 0;
+            margin: 0 0 11pt 0;
             padding: 0;
         }
 
@@ -44,8 +43,6 @@
             width: 100%;
             height: auto;
             display: block;
-            /* Jika file gambar punya ruang putih bawaan di tepi atas/bawah,
-               bisa diganti misalnya: margin: -0.3cm auto -0.2cm auto; */
             margin: 0 auto;
         }
 
@@ -53,8 +50,7 @@
         .judul-surat {
             width: 100%;
             text-align: center;
-            /* Atas 0 agar tidak menambah jarak dari kop surat; bawah 13.5pt (1 spasi) ke paragraf pembuka */
-            margin: 0 0 13.5pt 0;
+            margin: 0 0 11pt 0;
             padding: 0;
         }
         .judul-surat h1 {
@@ -63,7 +59,7 @@
             text-decoration: underline;
             margin: 0;
             padding: 0;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
         .judul-surat .nomor {
             font-size: 11.5pt;
@@ -73,32 +69,31 @@
         /* Paragraf isi surat rata kiri-kanan */
         .paragraf {
             text-align: justify;
-            margin: 0 0 10px 0;
+            margin: 0 0 8.5px 0;
         }
 
-        /* Tabel identitas peserta didik */
+        /* Tabel identitas peserta didik berbingkai rapi */
         .tabel-identitas {
             width: 100%;
-            margin: 6px 0 12px 18px;
+            margin: 6px 0 11px 0;
+            border: 1px solid #333333;
         }
         .tabel-identitas td {
-            padding: 2px 4px;
+            border: 1px solid #666666;
+            padding: 3.5px 7px;
             vertical-align: top;
-            font-size: 11.5pt;
+            font-size: 11pt;
         }
         .tabel-identitas td.label {
-            width: 175px;
-        }
-        .tabel-identitas td.titik {
-            width: 14px;
-            text-align: center;
+            width: 168px;
+            background-color: #f8fafc;
         }
 
         /* Kotak uraian pembinaan — format hitam putih penuh */
         .kotak-uraian {
-            border: 1px solid #000000;
+            border: 1px solid #333333;
             padding: 8px 11px;
-            margin: 8px 0 12px 0;
+            margin: 5px 0 11px 0;
             text-align: justify;
             background-color: #FFFFFF;
             color: #000000;
@@ -107,7 +102,8 @@
         /* Tabel pembungkus area tanda tangan */
         .tabel-ttd {
             width: 100%;
-            margin-top: 18px;
+            table-layout: fixed;
+            margin-top: 20px;
             page-break-inside: avoid; /* Mencegah blok tanda tangan terpotong antar halaman */
         }
         .tabel-ttd td {
@@ -116,31 +112,63 @@
             font-size: 11pt;
         }
 
-        /* Sel kanan yang mendorong blok tanda tangan penerbit rapat ke tepi kanan */
+        /* Kolom tanda tangan kiri berjarak 1cm dari margin kiri (total 3cm dari tepi kiri kertas) */
+        .tabel-ttd td.kolom-ttd-kiri {
+            width: 50%;
+            padding-left: 1cm;
+            text-align: left;
+        }
+
+        /* Kolom tanda tangan kanan berjarak 1cm dari margin kanan (total 3cm dari tepi kanan kertas) */
         .tabel-ttd td.kolom-ttd-kanan {
+            width: 50%;
+            padding-right: 1cm;
             text-align: right;
+        }
+
+        /* Tabel kecil perata titik dua pada baris Ditetapkan di & Pada tanggal */
+        .tabel-tanggal-ttd {
+            width: auto;
+            border-collapse: collapse;
+            margin: 0;
+        }
+        .tabel-tanggal-ttd td {
+            padding: 0 2px 0 0;
+            font-size: 11pt;
+            text-align: left;
+            white-space: nowrap;
         }
 
         /* Isi teks tanda tangan (tetap lurus rata kiri di dalam masing-masing blok) */
         .isi-ttd {
             display: inline-block;
             text-align: left;
-            white-space: nowrap; /* Mencegah nama/NIP turun ke baris baru */
+            white-space: nowrap;
         }
 
-        /* Ruang kosong untuk tanda tangan basah dan stempel */
+        /* Ruang kosong tanda tangan pejabat (kanan & tengah) */
         .ruang-ttd {
-            height: 62px;
+            height: 54px;
         }
 
-        /* Kotak penanda materai — format hitam putih penuh */
+        /* Ruang kosong tanda tangan orang tua (lebih tinggi 1 baris agar nama sejajar dengan Guru BK) */
+        .ruang-ttd-ortu {
+            position: relative;
+            width: 100%;
+            height: 75px;
+        }
+
+        /* Kotak materai bentuk tegak (portrait) — terpisah agar jaraknya mudah diatur sendiri */
         .kotak-materai {
-            display: inline-block;
-            border: 1px dashed #000000;
-            padding: 6px 10px;
-            font-size: 8.5pt;
-            color: #000000;
-            margin: 10px 0;
+            position: absolute;
+            top: 11px;   /* Geser vertikal (atas/bawah) di dalam ruang tanda tangan */
+            left: 0px;   /* Geser horizontal; gunakan nilai minus (mis. -18px) jika ingin menjorok ke kiri */
+            width: 42px;
+            border: 1px dashed #444444;
+            padding: 13px 2px;
+            font-size: 7.5pt;
+            line-height: 1.25;
+            color: #222222;
             text-align: center;
         }
 
@@ -167,13 +195,30 @@
 
         $kotaSurat = $pengaturan->kota_surat ?: 'Sungai Apit';
         $namaSekolahFormal = $pengaturan->nama_sekolah ?: 'SMP Negeri 2 Sungai Apit';
-        $waliKelas = $surat->kelas?->waliKelas;
-        $namaWaliKelas = $waliKelas?->nama_lengkap ?: '........................................';
-        $nipWaliKelas = $waliKelas?->nip ?: '-';
 
-        $namaPejabatPenerbit = $surat->pembuat?->guru?->nama_lengkap
-            ?: ($surat->pembuat?->nama_lengkap ?: '........................................');
-        $nipPejabatPenerbit = $surat->pembuat?->guru?->nip ?: '-';
+        $userPembuat = $surat->pembuat;
+        $namaPejabatPenerbit = $userPembuat?->guru?->nama_lengkap
+            ?: ($userPembuat?->nama_lengkap ?: '........................................');
+        $nipPejabatPenerbit = $userPembuat?->guru?->nip ?: '-';
+
+        $rolePembuat = strtolower(trim((string) (
+            $userPembuat?->role
+            ?? $userPembuat?->peran
+            ?? $userPembuat?->jenis_akun
+            ?? $userPembuat?->guru?->jabatan
+            ?? ''
+        )));
+        if ($rolePembuat === '' && $userPembuat && method_exists($userPembuat, 'getRoleNames')) {
+            $rolePembuat = strtolower((string) ($userPembuat->getRoleNames()->first() ?? ''));
+        }
+
+        $labelPenandaTangan = match (true) {
+            in_array($rolePembuat, ['bk', 'guru_bk', 'guru bk', 'konselor'], true)
+                || str_contains($rolePembuat, 'bk') => 'Guru BK,',
+            in_array($rolePembuat, ['wali_kelas', 'wali kelas'], true)
+                || str_contains($rolePembuat, 'wali') => 'Wali Kelas,',
+            default => 'Guru BK / Wali Kelas,',
+        };
 
         $namaKepsek = $pengaturan->nama_kepala_sekolah ?: '........................................';
         $nipKepsek = $pengaturan->nip_kepala_sekolah ?: '-';
@@ -194,29 +239,24 @@
     <table class="tabel-identitas">
         <tr>
             <td class="label">Nama Peserta Didik</td>
-            <td class="titik">:</td>
-            <td><strong>{{ $surat->siswa?->nama_siswa ?? '-' }}</strong></td>
+            <td>: <strong>{{ $surat->siswa?->nama_siswa ?? '-' }}</strong></td>
         </tr>
         <tr>
             <td class="label">NIS / NISN</td>
-            <td class="titik">:</td>
-            <td>{{ $surat->siswa?->nis ?? '-' }} / {{ $surat->siswa?->nisn ?: '-' }}</td>
+            <td>: {{ $surat->siswa?->nis ?? '-' }} / {{ $surat->siswa?->nisn ?: '-' }}</td>
         </tr>
         <tr>
             <td class="label">Kelas</td>
-            <td class="titik">:</td>
-            <td>{{ $surat->kelas?->nama_kelas ?? '-' }}</td>
+            <td>: {{ $surat->kelas?->nama_kelas ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label">Nama Orang Tua / Wali</td>
-            <td class="titik">:</td>
-            <td>{{ $surat->siswa?->nama_ortu ?: '-' }}</td>
+            <td>: {{ $surat->siswa?->nama_ortu ?: '-' }}</td>
         </tr>
         @if ($surat->jalur === 'alfa')
             <tr>
                 <td class="label">Dasar Penerbitan</td>
-                <td class="titik">:</td>
-                <td>
+                <td>:
                     Ketidakhadiran Tanpa Keterangan (Alfa) sebanyak <strong>{{ $surat->jumlah_alfa_saat_terbit ?? 0 }} kali pertemuan</strong>
                     @if ($surat->mapel)
                         pada mata pelajaran <strong>{{ $surat->mapel->nama_mapel }}</strong>
@@ -226,8 +266,7 @@
         @else
             <tr>
                 <td class="label">Dasar Penerbitan</td>
-                <td class="titik">:</td>
-                <td>
+                <td>:
                     Akumulasi Poin Pelanggaran Tata Tertib sebesar <strong>{{ $surat->total_poin_saat_terbit ?? 0 }} Poin</strong>
                     @if ($surat->aturanSanksiPoin)
                         ({{ $surat->aturanSanksiPoin->nama_sanksi }})
@@ -260,24 +299,32 @@
 
     <table class="tabel-ttd">
         <tr>
-            <td style="width: 50%; text-align: left;">
+            <td class="kolom-ttd-kiri">
                 <div class="isi-ttd">
                     <div>Mengetahui / Menerima,</div>
                     <div>Orang Tua / Wali Peserta Didik</div>
-                    @if ($surat->perlu_materai)
-                        <div class="kotak-materai">Materai<br>Rp10.000</div>
-                    @else
-                        <div class="ruang-ttd"></div>
-                    @endif
+                    <div class="ruang-ttd-ortu">
+                        @if ($surat->perlu_materai)
+                            <div class="kotak-materai">Materai<br>Rp10.000</div>
+                        @endif
+                    </div>
                     <div class="nama-pejabat">{{ $surat->siswa?->nama_ortu ?: '........................................' }}</div>
                 </div>
             </td>
-            <td class="kolom-ttd-kanan" style="width: 50%;">
+            <td class="kolom-ttd-kanan">
                 <div class="isi-ttd">
-                    <div>Ditetapkan di : {{ $kotaSurat }}</div>
-                    <div>Pada tanggal : {{ $formatTanggalIndo($surat->tanggal_terbit) }}</div>
-                    <div style="margin-top: 2px;">Guru BK / Wali Kelas,</div>
-                    <div class="ruang-ttd" style="height: 52px;"></div>
+                    <table class="tabel-tanggal-ttd">
+                        <tr>
+                            <td>Ditetapkan di</td>
+                            <td>: {{ $kotaSurat }}</td>
+                        </tr>
+                        <tr>
+                            <td>Pada tanggal</td>
+                            <td>: {{ $formatTanggalIndo($surat->tanggal_terbit) }}</td>
+                        </tr>
+                    </table>
+                    <div style="margin-top: 2px;">{{ $labelPenandaTangan }}</div>
+                    <div class="ruang-ttd"></div>
                     <div class="nama-pejabat">{{ $namaPejabatPenerbit }}</div>
                     <div>NIP. {{ $nipPejabatPenerbit }}</div>
                 </div>

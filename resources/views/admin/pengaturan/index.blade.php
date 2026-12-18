@@ -20,22 +20,24 @@
                 <x-admin.input name="jenjang" label="Jenjang" :value="$pengaturan->jenjang ?? 'SMP'" required />
                 <x-admin.input name="npsn" label="NPSN" :value="$pengaturan->npsn" required />
                 <x-admin.input name="nss" label="NSS" :value="$pengaturan->nss" />
+                <x-admin.input name="nis" label="NIS" :value="$pengaturan->nis" placeholder="200120" />
+                <x-admin.input name="alamat_sekolah" label="Alamat" :value="$pengaturan->alamat_sekolah" required class="sm:col-span-2" />
                 <x-admin.input name="kode_pos" label="Kode Pos" :value="$pengaturan->kode_pos" />
-                <x-admin.input name="alamat_sekolah" label="Alamat" :value="$pengaturan->alamat_sekolah" required class="sm:col-span-3" />
                 <x-admin.input name="kelurahan_kampung" label="Kelurahan/Kampung" :value="$pengaturan->kelurahan_kampung" required />
                 <x-admin.input name="kecamatan" label="Kecamatan" :value="$pengaturan->kecamatan" required />
                 <x-admin.input name="kabupaten_kota" label="Kabupaten/Kota" :value="$pengaturan->kabupaten_kota" required />
                 <x-admin.input name="provinsi" label="Provinsi" :value="$pengaturan->provinsi" required />
                 <x-admin.input name="telepon" label="Telepon" :value="$pengaturan->telepon" />
-                <x-admin.input name="email_sekolah" type="email" label="Email Sekolah" :value="$pengaturan->email_sekolah" />
-                <x-admin.input name="website" label="Website" :value="$pengaturan->website" class="sm:col-span-3" />
+                <x-admin.input name="faksimile" label="Faksimile" :value="$pengaturan->faksimile" />
+                <x-admin.input name="email_sekolah" type="email" label="Email Sekolah (Pos-el)" :value="$pengaturan->email_sekolah" />
+                <x-admin.input name="website" label="Website / Laman" :value="$pengaturan->website" class="sm:col-span-2" />
             </div>
         </x-admin.card>
 
         <x-admin.card judul="Kop Surat & Penomoran">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-admin.input name="nama_instansi_induk" label="Instansi Induk (baris 1 kop)" :value="$pengaturan->nama_instansi_induk" required />
-                <x-admin.input name="nama_dinas" label="Nama Dinas (baris 2 kop)" :value="$pengaturan->nama_dinas" required />
+                <x-admin.input name="nama_dinas" label="Nama Dinas (opsional)" :value="$pengaturan->nama_dinas" hint="Kosongkan agar kop surat langsung menampilkan Nama Sekolah di bawah Instansi Induk." />
                 <x-admin.input name="kota_surat" label="Kota Penerbitan Surat" :value="$pengaturan->kota_surat" required />
                 <x-admin.input name="kode_surat" label="Kode Surat" :value="$pengaturan->kode_surat" required hint="Contoh: SMPN2SA" />
                 <x-admin.input name="kode_klasifikasi_surat" label="Kode Klasifikasi Surat" :value="$pengaturan->kode_klasifikasi_surat" required hint="Contoh: 421.3" />
