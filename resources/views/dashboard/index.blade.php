@@ -40,7 +40,6 @@
             'sp3' => 0,
             'jalur_alfa' => 0,
             'jalur_poin' => 0,
-            'menunggu_kepsek' => 0,
             'diterbitkan' => 0,
             'diserahkan' => 0,
             'ditandatangani' => 0,

@@ -177,7 +177,7 @@ class DashboardAnalitikService
      * @param  array<int, int>|null  $kelasBinaanIds
      * @return array{
      *     kasus: array{total: int, baru: int, diproses: int, selesai: int, ringan: int, sedang: int, berat: int, do: int},
-     *     sp: array{total: int, sp1: int, sp2: int, sp3: int, jalur_alfa: int, jalur_poin: int, menunggu_kepsek: int, diterbitkan: int, diserahkan: int, ditandatangani: int, antrean_alfa: int, antrean_poin: int},
+     *     sp: array{total: int, sp1: int, sp2: int, sp3: int, jalur_alfa: int, jalur_poin: int, diterbitkan: int, diserahkan: int, ditandatangani: int, antrean_alfa: int, antrean_poin: int},
      *     panggilan: array{total: int, diterbitkan: int, hadir: int, tidak_hadir: int, dijadwalkan_ulang: int}
      * }
      */
@@ -199,7 +199,7 @@ class DashboardAnalitikService
         if (! $punyaAksesKasus) {
             return [
                 'kasus' => ['total' => 0, 'baru' => 0, 'diproses' => 0, 'selesai' => 0, 'ringan' => 0, 'sedang' => 0, 'berat' => 0, 'do' => 0],
-                'sp' => ['total' => 0, 'sp1' => 0, 'sp2' => 0, 'sp3' => 0, 'jalur_alfa' => 0, 'jalur_poin' => 0, 'menunggu_kepsek' => 0, 'diterbitkan' => 0, 'diserahkan' => 0, 'ditandatangani' => 0, 'antrean_alfa' => 0, 'antrean_poin' => 0],
+                'sp' => ['total' => 0, 'sp1' => 0, 'sp2' => 0, 'sp3' => 0, 'jalur_alfa' => 0, 'jalur_poin' => 0, 'diterbitkan' => 0, 'diserahkan' => 0, 'ditandatangani' => 0, 'antrean_alfa' => 0, 'antrean_poin' => 0],
                 'panggilan' => ['total' => 0, 'diterbitkan' => 0, 'hadir' => 0, 'tidak_hadir' => 0, 'dijadwalkan_ulang' => 0],
             ];
         }
@@ -275,7 +275,6 @@ class DashboardAnalitikService
                 COALESCE(SUM(CASE WHEN tingkat_sp = 3 THEN 1 ELSE 0 END), 0) as sp3,
                 COALESCE(SUM(CASE WHEN jalur = 'alfa' THEN 1 ELSE 0 END), 0) as jalur_alfa,
                 COALESCE(SUM(CASE WHEN jalur = 'poin' THEN 1 ELSE 0 END), 0) as jalur_poin,
-                COALESCE(SUM(CASE WHEN status = 'menunggu_kepsek' THEN 1 ELSE 0 END), 0) as menunggu_kepsek,
                 COALESCE(SUM(CASE WHEN status = 'diterbitkan' THEN 1 ELSE 0 END), 0) as diterbitkan,
                 COALESCE(SUM(CASE WHEN status IN ('diserahkan', 'disampaikan') THEN 1 ELSE 0 END), 0) as diserahkan,
                 COALESCE(SUM(CASE WHEN status = 'ditandatangani' THEN 1 ELSE 0 END), 0) as ditandatangani
@@ -354,7 +353,6 @@ class DashboardAnalitikService
                 'sp3' => (int) ($agregatSp->sp3 ?? 0),
                 'jalur_alfa' => (int) ($agregatSp->jalur_alfa ?? 0),
                 'jalur_poin' => (int) ($agregatSp->jalur_poin ?? 0),
-                'menunggu_kepsek' => (int) ($agregatSp->menunggu_kepsek ?? 0),
                 'diterbitkan' => (int) ($agregatSp->diterbitkan ?? 0),
                 'diserahkan' => (int) ($agregatSp->diserahkan ?? 0),
                 'ditandatangani' => (int) ($agregatSp->ditandatangani ?? 0),
