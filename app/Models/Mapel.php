@@ -36,11 +36,6 @@ class Mapel extends Model
         return $this->hasMany(Pengampu::class, 'mapel_id');
     }
 
-    public function saldoAwalAbsensi(): HasMany
-    {
-        return $this->hasMany(SaldoAwalAbsensi::class, 'mapel_id');
-    }
-
     public function suratPeringatan(): HasMany
     {
         return $this->hasMany(SuratPeringatan::class, 'mapel_id');

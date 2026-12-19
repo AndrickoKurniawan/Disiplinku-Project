@@ -142,7 +142,6 @@
             'group' => 'Kehadiran Sekolah',
             'items' => [
                 ['label' => 'Monitoring Kehadiran', 'route' => 'bk.monitoring.index', 'active' => ['bk.monitoring.*', 'wali-kelas.monitoring.*'], 'icon' => 'eye'],
-                ['label' => 'Saldo Awal Pindahan', 'route' => 'bk.saldo-awal.index', 'active' => ['bk.saldo-awal.*', 'wali-kelas.saldo-awal.*'], 'icon' => 'user-plus'],
                 ['label' => 'Daftar Perlu SP Alfa', 'route' => 'bk.perlu-sp.index', 'active' => ['bk.perlu-sp.*', 'wali-kelas.perlu-sp.*'], 'icon' => 'exclamation'],
             ],
         ];
@@ -153,7 +152,6 @@
             'group' => 'Perwalian',
             'items' => [
                 ['label' => 'Monitoring Kehadiran', 'route' => 'wali-kelas.monitoring.index', 'active' => ['wali-kelas.monitoring.*', 'bk.monitoring.*'], 'icon' => 'eye'],
-                ['label' => 'Saldo Awal Pindahan', 'route' => 'wali-kelas.saldo-awal.index', 'active' => ['wali-kelas.saldo-awal.*', 'bk.saldo-awal.*'], 'icon' => 'user-plus'],
                 ['label' => 'Daftar Perlu SP Alfa', 'route' => 'wali-kelas.perlu-sp.index', 'active' => ['wali-kelas.perlu-sp.*', 'bk.perlu-sp.*'], 'icon' => 'exclamation'],
             ],
         ];

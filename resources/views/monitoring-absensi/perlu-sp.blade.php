@@ -14,7 +14,6 @@
         judul="Daftar Siswa Memenuhi Syarat SP (Jalur Alfa)"
         subjudul="Sumber data langsung dari view v_perlu_sp berdasarkan akumulasi Alfa per mata pelajaran (termasuk saldo awal siswa pindahan).">
         <x-admin.button :href="route($prefixRute.'.monitoring.index', ['semester_id' => $semesterId])" variant="secondary">Monitoring Kehadiran</x-admin.button>
-        <x-admin.button :href="route($prefixRute.'.saldo-awal.index', ['semester_id' => $semesterId])" variant="emas">Kelola Saldo Awal</x-admin.button>
     </x-admin.header>
 
     <x-admin.card>

@@ -48,11 +48,6 @@ class Semester extends Model
         return $this->hasMany(Pengampu::class, 'semester_id');
     }
 
-    public function saldoAwalAbsensi(): HasMany
-    {
-        return $this->hasMany(SaldoAwalAbsensi::class, 'semester_id');
-    }
-
     public function kasus(): HasMany
     {
         return $this->hasMany(Kasus::class, 'semester_id');

@@ -25,7 +25,6 @@ use App\Http\Controllers\LogAktivitasController;
 use App\Http\Controllers\MonitoringAbsensiController;
 use App\Http\Controllers\MonitoringPoinController;
 use App\Http\Controllers\ProfilController;
-use App\Http\Controllers\SaldoAwalAbsensiController;
 use App\Http\Controllers\SuratPanggilanController;
 use App\Http\Controllers\SuratPeringatanController;
 use Illuminate\Support\Facades\Auth;
@@ -152,10 +151,6 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
 
             Route::get('/monitoring', [MonitoringAbsensiController::class, 'monitoring'])->name('monitoring.index');
             Route::get('/perlu-sp', [MonitoringAbsensiController::class, 'perluSp'])->name('perlu-sp.index');
-            Route::get('/saldo-awal', [SaldoAwalAbsensiController::class, 'index'])->name('saldo-awal.index');
-            Route::post('/saldo-awal', [SaldoAwalAbsensiController::class, 'store'])->name('saldo-awal.store');
-            Route::put('/saldo-awal/{saldoAwalAbsensi}', [SaldoAwalAbsensiController::class, 'update'])->name('saldo-awal.update');
-            Route::delete('/saldo-awal/{saldoAwalAbsensi}', [SaldoAwalAbsensiController::class, 'destroy'])->name('saldo-awal.destroy');
 
             Route::get('/kasus', [KasusController::class, 'index'])->name('kasus.index');
             Route::get('/kasus/buat', [KasusController::class, 'create'])->name('kasus.create');
@@ -198,10 +193,6 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
 
             Route::get('/monitoring', [MonitoringAbsensiController::class, 'monitoring'])->name('monitoring.index');
             Route::get('/perlu-sp', [MonitoringAbsensiController::class, 'perluSp'])->name('perlu-sp.index');
-            Route::get('/saldo-awal', [SaldoAwalAbsensiController::class, 'index'])->name('saldo-awal.index');
-            Route::post('/saldo-awal', [SaldoAwalAbsensiController::class, 'store'])->name('saldo-awal.store');
-            Route::put('/saldo-awal/{saldoAwalAbsensi}', [SaldoAwalAbsensiController::class, 'update'])->name('saldo-awal.update');
-            Route::delete('/saldo-awal/{saldoAwalAbsensi}', [SaldoAwalAbsensiController::class, 'destroy'])->name('saldo-awal.destroy');
 
             Route::get('/kasus', [KasusController::class, 'index'])->name('kasus.index');
             Route::get('/kasus/buat', [KasusController::class, 'create'])->name('kasus.create');

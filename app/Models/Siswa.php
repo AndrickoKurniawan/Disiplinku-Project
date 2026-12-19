@@ -56,11 +56,6 @@ class Siswa extends Model
         return $this->hasMany(Absensi::class, 'siswa_id');
     }
 
-    public function saldoAwalAbsensi(): HasMany
-    {
-        return $this->hasMany(SaldoAwalAbsensi::class, 'siswa_id');
-    }
-
     public function kasusSiswa(): HasMany
     {
         return $this->hasMany(KasusSiswa::class, 'siswa_id');

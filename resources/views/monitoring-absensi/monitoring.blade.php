@@ -13,7 +13,6 @@
     <x-admin.header
         judul="Monitoring Persentase Kehadiran Per Mapel"
         subjudul="{{ $isWaliKelas ? 'Pantau kehadiran siswa kelas binaan pada setiap mata pelajaran.' : 'Pantau kehadiran siswa seluruh sekolah per mata pelajaran.' }} Penanda merah otomatis jika < {{ $batasHadirMin }}%.">
-        <x-admin.button :href="route($prefixRute.'.saldo-awal.index', ['semester_id' => $semesterId])" variant="secondary">Saldo Awal Pindahan</x-admin.button>
         <x-admin.button :href="route($prefixRute.'.perlu-sp.index', ['semester_id' => $semesterId])" variant="emas">Daftar Perlu SP Alfa</x-admin.button>
     </x-admin.header>
 
