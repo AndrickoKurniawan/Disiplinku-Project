@@ -21,14 +21,14 @@
             <main class="min-w-0 flex-1 px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8">
                 <div class="w-full min-w-0 space-y-5 sm:space-y-6">
                     @if (session('success'))
-                        <div data-alert-box class="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-900 shadow-xs">
+                        <div data-alert-box class="flex items-start justify-between gap-3 rounded-xl border border-green-300 bg-green-100 px-4 py-3.5 text-sm text-green-900 shadow-xs">
                             <div class="flex min-w-0 items-start gap-3">
-                                <svg class="mt-0.5 h-5 w-5 shrink-0 text-zamrud" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <svg class="mt-0.5 h-5 w-5 shrink-0 text-green-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
                                 </svg>
                                 <p class="min-w-0 break-words font-medium">{{ session('success') }}</p>
                             </div>
-                            <button type="button" data-alert-dismiss class="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100" aria-label="Tutup pemberitahuan">
+                            <button type="button" data-alert-dismiss class="rounded-lg p-1 text-green-700 hover:bg-green-200" aria-label="Tutup pemberitahuan">
                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                     <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
                                 </svg>
