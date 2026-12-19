@@ -37,7 +37,6 @@
                 :value="$filterStatus"
                 :options="[
                     'H' => 'Hadir (H)',
-                    'T' => 'Terlambat (T)',
                     'S' => 'Sakit (S)',
                     'I' => 'Izin (I)',
                     'A' => 'Alfa / Tanpa Keterangan (A)',

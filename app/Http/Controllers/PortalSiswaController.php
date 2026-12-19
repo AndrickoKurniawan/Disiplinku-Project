@@ -222,7 +222,7 @@ class PortalSiswaController extends Controller
             })
             ->where('pg.semester_id', $semesterId)
             ->when($mapelId > 0, fn ($q) => $q->where('pg.mapel_id', $mapelId))
-            ->when(in_array($filterStatus, ['H', 'S', 'I', 'A', 'T'], true), function ($q) use ($filterStatus): void {
+            ->when(in_array($filterStatus, ['H', 'S', 'I', 'A'], true), function ($q) use ($filterStatus): void {
                 if ($filterStatus === 'H') {
                     $q->where(function ($sub): void {
                         $sub->whereNull('ab.status')->orWhere('ab.status', 'H');
