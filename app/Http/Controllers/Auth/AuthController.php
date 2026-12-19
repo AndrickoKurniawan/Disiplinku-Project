@@ -95,6 +95,18 @@ class AuthController extends Controller
                 ->with('warning', 'Demi keamanan akun, Anda wajib memperbarui kata sandi bawaan terlebih dahulu.');
         }
 
+        if ($user->isSiswa()) {
+            $intended = $request->session()->pull('url.intended');
+            if (is_string($intended)) {
+                $intendedPath = (string) (parse_url($intended, PHP_URL_PATH) ?? '');
+                if (str_starts_with($intendedPath, '/siswa')) {
+                    return redirect()->to($intended);
+                }
+            }
+
+            return redirect()->route('siswa.dashboard');
+        }
+
         return redirect()->intended(route($user->dashboardRoute()));
     }
 

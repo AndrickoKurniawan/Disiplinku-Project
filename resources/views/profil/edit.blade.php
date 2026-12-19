@@ -54,6 +54,19 @@
                                 <dt class="text-slate-500">Jabatan</dt>
                                 <dd class="text-right font-semibold text-slate-800">{{ $user->guru->jabatan ?? '-' }}</dd>
                             </div>
+                        @elseif ($user->siswa)
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-500">NIS</dt>
+                                <dd class="font-mono font-semibold text-slate-800">{{ $user->siswa->nis }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-500">NISN</dt>
+                                <dd class="font-mono font-semibold text-slate-800">{{ $user->siswa->nisn ?? '-' }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-500">Kelas Aktif</dt>
+                                <dd class="text-right font-semibold text-slate-800">{{ $user->siswa->anggotaKelas->first()?->kelas?->nama_kelas ?? 'Belum Ditempatkan' }}</dd>
+                            </div>
                         @endif
                         <div class="flex justify-between gap-2">
                             <dt class="text-slate-500">Login Terakhir</dt>
@@ -88,29 +101,38 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div class="sm:col-span-2">
                             <label for="nama_lengkap" class="block text-xs font-semibold text-slate-700">
-                                Nama Lengkap & Gelar
+                                {{ $user->isSiswa() ? 'Nama Lengkap Peserta Didik' : 'Nama Lengkap & Gelar' }}
                             </label>
-                            <input id="nama_lengkap"
-                                   name="nama_lengkap"
-                                   type="text"
-                                   value="{{ old('nama_lengkap', $user->nama_lengkap) }}"
-                                   required
-                                   class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-zamrud focus:ring-2 focus:ring-zamrud/20 focus:outline-none">
-                            @error('nama_lengkap')
-                                <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
-                            @enderror
+                            @if ($user->isSiswa())
+                                <input id="nama_lengkap"
+                                       type="text"
+                                       value="{{ $user->siswa?->nama_siswa ?? $user->nama_lengkap }}"
+                                       disabled
+                                       class="mt-1.5 block w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500">
+                                <p class="mt-1 text-[11px] text-slate-400">Nama peserta didik mengikuti data induk akademik sekolah.</p>
+                            @else
+                                <input id="nama_lengkap"
+                                       name="nama_lengkap"
+                                       type="text"
+                                       value="{{ old('nama_lengkap', $user->nama_lengkap) }}"
+                                       required
+                                       class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-zamrud focus:ring-2 focus:ring-zamrud/20 focus:outline-none">
+                                @error('nama_lengkap')
+                                    <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+                                @enderror
+                            @endif
                         </div>
 
                         <div>
                             <label for="username_readonly" class="block text-xs font-semibold text-slate-700">
-                                Nama Pengguna (Username)
+                                {{ $user->isSiswa() ? 'NIS (Username Login)' : 'Nama Pengguna (Username)' }}
                             </label>
                             <input id="username_readonly"
                                    type="text"
                                    value="{{ $user->username }}"
                                    disabled
                                    class="mt-1.5 block w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 font-mono text-sm text-slate-500">
-                            <p class="mt-1 text-[11px] text-slate-400">Username dikelola oleh Administrator Sekolah.</p>
+                            <p class="mt-1 text-[11px] text-slate-400">{{ $user->isSiswa() ? 'Gunakan NIS ini setiap kali masuk ke Portal Siswa.' : 'Username dikelola oleh Administrator Sekolah.' }}</p>
                         </div>
 
                         <div>

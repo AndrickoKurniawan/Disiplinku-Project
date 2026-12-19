@@ -26,6 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'guru_id' => null,
+            'siswa_id' => null,
             'nama_lengkap' => fake()->name(),
             'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),

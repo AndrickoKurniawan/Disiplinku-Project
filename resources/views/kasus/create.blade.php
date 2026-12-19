@@ -43,7 +43,7 @@
                     </label>
                     <select id="jenis_pelanggaran_id" name="jenis_pelanggaran_id" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-xs focus:border-zamrud focus:ring-2 focus:ring-zamrud/20 focus:outline-none">
-                        <option value="">-- Pilih Pasal Pelanggaran --</option>
+                        <option value="" disabled hidden selected>-- Pilih Pasal Pelanggaran --</option>
                         @foreach ($daftarPasal as $pasal)
                             <option value="{{ $pasal->id }}"
                                     data-kode="{{ $pasal->kode }}"

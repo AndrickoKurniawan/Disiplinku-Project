@@ -17,10 +17,14 @@ class UpdateProfilRequest extends FormRequest
      */
     public function rules(): array
     {
-        $userId = $this->user()?->id;
+        $user = $this->user();
+        $userId = $user?->id;
+        $isSiswa = $user !== null && $user->isSiswa();
 
         return [
-            'nama_lengkap' => ['required', 'string', 'max:150'],
+            'nama_lengkap' => $isSiswa
+                ? ['nullable', 'string', 'max:150']
+                : ['required', 'string', 'max:150'],
             'email' => [
                 'nullable',
                 'email',

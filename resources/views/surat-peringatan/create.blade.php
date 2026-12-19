@@ -82,7 +82,7 @@
                     </label>
                     <select id="kandidat_key" name="kandidat_key" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-zamrud focus:outline-none focus:ring-2 focus:ring-zamrud/20">
-                        <option value="">-- Pilih Siswa & Mata Pelajaran Pemicu --</option>
+                        <option value="" disabled hidden selected>-- Pilih Siswa & Mata Pelajaran Pemicu --</option>
                         @foreach ($kandidatAlfa as $row)
                             @php
                                 $key = $row->siswa_id . ':' . $row->mapel_id . ':' . $row->semester_id;
@@ -112,7 +112,7 @@
                     </label>
                     <select id="kandidat_key" name="kandidat_key" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-zamrud focus:outline-none focus:ring-2 focus:ring-zamrud/20">
-                        <option value="">-- Pilih Siswa Memenuhi Ambang Poin --</option>
+                        <option value="" disabled hidden selected>-- Pilih Siswa Memenuhi Ambang Poin --</option>
                         @foreach ($kandidatPoin as $row)
                             @php
                                 $key = $row->siswa_id . '|' . $row->tahun_ajaran;

@@ -6,6 +6,7 @@
 
     $punyaPeran = fn (string $role): bool => $authUser ? $authUser->hasRole($role) : ($role === 'guru_mapel');
     $punyaSalahSatuPeran = fn (array $roles): bool => $authUser ? $authUser->hasAnyRole($roles) : in_array('guru_mapel', $roles, true);
+    $isSiswaSidebar = $authUser !== null && $authUser->isSiswa();
     $isAdminMurniSidebar = $punyaPeran('admin') && ! $punyaSalahSatuPeran(['bk', 'wali_kelas', 'kepala_sekolah', 'guru_mapel']);
 
     // Hitung badge hanya untuk peran yang memiliki antrean tindak lanjut (BK / Wali Kelas)
@@ -82,26 +83,60 @@
         ? $authUser->dashboardRoute()
         : \App\Models\User::dashboardRouteForRole($peranUtamaSidebar);
 
-    $grupNavigasi = [
-        [
-            'group' => 'Ringkasan',
-            'items' => [
-                [
-                    'label' => $labelDashboard,
-                    'route' => $ruteDashboard,
-                    'active' => [
-                        'dashboard',
-                        'admin.dashboard',
-                        'kepala-sekolah.dashboard',
-                        'bk.dashboard',
-                        'wali-kelas.dashboard',
-                        'guru-mapel.dashboard',
+    if ($isSiswaSidebar) {
+        $grupNavigasi = [
+            [
+                'group' => 'Portal Siswa',
+                'items' => [
+                    [
+                        'label' => 'Beranda Siswa',
+                        'route' => 'siswa.dashboard',
+                        'active' => ['dashboard', 'siswa.dashboard'],
+                        'icon' => 'home',
                     ],
-                    'icon' => 'home',
+                    [
+                        'label' => 'Kehadiran Saya',
+                        'route' => 'siswa.absensi',
+                        'active' => 'siswa.absensi',
+                        'icon' => 'clipboard',
+                    ],
+                    [
+                        'label' => 'Catatan Kedisiplinan',
+                        'route' => 'siswa.pelanggaran',
+                        'active' => 'siswa.pelanggaran',
+                        'icon' => 'shield',
+                    ],
+                    [
+                        'label' => 'Surat Resmi',
+                        'route' => 'siswa.surat',
+                        'active' => 'siswa.surat',
+                        'icon' => 'document',
+                    ],
                 ],
             ],
-        ],
-    ];
+        ];
+    } else {
+        $grupNavigasi = [
+            [
+                'group' => 'Ringkasan',
+                'items' => [
+                    [
+                        'label' => $labelDashboard,
+                        'route' => $ruteDashboard,
+                        'active' => [
+                            'dashboard',
+                            'admin.dashboard',
+                            'kepala-sekolah.dashboard',
+                            'bk.dashboard',
+                            'wali-kelas.dashboard',
+                            'guru-mapel.dashboard',
+                        ],
+                        'icon' => 'home',
+                    ],
+                ],
+            ],
+        ];
+    }
 
     if ($punyaPeran('admin')) {
         $grupNavigasi[] = [
@@ -374,6 +409,8 @@
                         <span class="truncate">Profil & Ubah Sandi</span>
                     </a>
                 </li>
+                @if ($isSiswaSidebar)
+                @endif
             </ul>
         </div>
     </nav>

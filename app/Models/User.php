@@ -15,7 +15,20 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Pemetaan kode peran ke label Bahasa Indonesia formal.
+     * Pemetaan kode peran staf/pendidik ke label Bahasa Indonesia formal.
+     *
+     * @var array<string, string>
+     */
+    public const STAFF_ROLE_LABELS = [
+        'admin' => 'Administrator',
+        'guru_mapel' => 'Guru Mata Pelajaran',
+        'wali_kelas' => 'Wali Kelas',
+        'bk' => 'Guru BK',
+        'kepala_sekolah' => 'Kepala Sekolah',
+    ];
+
+    /**
+     * Pemetaan seluruh kode peran (termasuk siswa) ke label Bahasa Indonesia formal.
      *
      * @var array<string, string>
      */
@@ -25,6 +38,7 @@ class User extends Authenticatable
         'wali_kelas' => 'Wali Kelas',
         'bk' => 'Guru BK',
         'kepala_sekolah' => 'Kepala Sekolah',
+        'siswa' => 'Siswa',
     ];
 
     /**
@@ -38,6 +52,7 @@ class User extends Authenticatable
         'bk',
         'wali_kelas',
         'guru_mapel',
+        'siswa',
     ];
 
     /**
@@ -51,12 +66,14 @@ class User extends Authenticatable
         'wali_kelas' => 'wali-kelas.dashboard',
         'bk' => 'bk.dashboard',
         'kepala_sekolah' => 'kepala-sekolah.dashboard',
+        'siswa' => 'siswa.dashboard',
     ];
 
     protected $table = 'users';
 
     protected $fillable = [
         'guru_id',
+        'siswa_id',
         'nama_lengkap',
         'username',
         'email',
@@ -88,6 +105,17 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $user): void {
+            if ($user->role === 'siswa') {
+                $user->guru_id = null;
+            } else {
+                $user->siswa_id = null;
+            }
+        });
+    }
+
     /**
      * Kolom kredensial password pada tabel users.
      */
@@ -101,23 +129,44 @@ class User extends Authenticatable
         return $this->belongsTo(Guru::class, 'guru_id');
     }
 
+    public function siswa(): BelongsTo
+    {
+        return $this->belongsTo(Siswa::class, 'siswa_id');
+    }
+
     public function roles(): HasMany
     {
         return $this->hasMany(UserRole::class, 'user_id');
     }
 
     /**
+     * Periksa apakah akun merupakan akun portal siswa.
+     */
+    public function isSiswa(): bool
+    {
+        return $this->role === 'siswa';
+    }
+
+    /**
      * Daftar seluruh kode peran unik yang dimiliki user (role utama + user_roles).
+     * Peran 'siswa' terisolasi penuh dan tidak dapat digabung dengan peran staf.
      *
      * @return array<int, string>
      */
     public function availableRoles(): array
     {
+        if ($this->isSiswa()) {
+            return ['siswa'];
+        }
+
         $extraRoles = $this->relationLoaded('roles')
             ? $this->roles->pluck('role')->all()
             : $this->roles()->pluck('role')->all();
 
-        $allRoles = array_filter(array_merge([$this->role], $extraRoles));
+        $allRoles = array_filter(
+            array_merge([$this->role], $extraRoles),
+            fn (?string $role): bool => $role !== null && $role !== '' && $role !== 'siswa'
+        );
 
         return array_values(array_unique($allRoles));
     }

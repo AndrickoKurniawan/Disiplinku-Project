@@ -30,7 +30,7 @@
         <div class="mt-6 rounded-xl border border-zamrud/25 bg-status-info-bg px-4 py-4 text-sm text-status-info-teks">
             <p class="font-bold">Langkah Reset Kata Sandi:</p>
             <ol class="mt-2 list-decimal space-y-1.5 pl-5 leading-relaxed">
-                <li>Hubungi <strong>Administrator Sistem / Tata Usaha</strong> dengan menyebutkan nama lengkap dan username akun Anda.</li>
+                <li>Hubungi <strong>Administrator Sistem / Tata Usaha</strong> dengan menyebutkan nama lengkap dan username atau NIS akun Anda.</li>
                 <li>Administrator akan memberikan <strong>kata sandi sementara</strong>.</li>
                 <li>Masuk menggunakan kata sandi sementara tersebut, lalu segera buat kata sandi pribadi baru pada halaman pembaruan wajib.</li>
             </ol>

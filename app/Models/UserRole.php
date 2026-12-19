@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use InvalidArgumentException;
 
 class UserRole extends Model
 {
@@ -18,6 +19,21 @@ class UserRole extends Model
         'user_id',
         'role',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $userRole): void {
+            $peranUtama = User::query()->whereKey($userRole->user_id)->value('role');
+
+            if ($peranUtama === 'siswa' && $userRole->role !== 'siswa') {
+                throw new InvalidArgumentException('Akun siswa tidak dapat digabung dengan peran staf.');
+            }
+
+            if ($peranUtama !== null && $peranUtama !== 'siswa' && $userRole->role === 'siswa') {
+                throw new InvalidArgumentException('Akun staf tidak dapat digabung dengan peran siswa.');
+            }
+        });
+    }
 
     /**
      * @return array<string, string>

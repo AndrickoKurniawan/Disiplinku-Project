@@ -6,11 +6,18 @@
             {{ $label }} @if ($required)<span class="text-red-500">*</span>@endif
         </label>
     @endif
-    @php($terpilih = (string) old($name, $value))
+    @php
+        $terpilih = (string) old($name, $value);
+        $placeholderNonOpsi = $placeholder !== null && ($required || preg_match('/^(--\s*)?pilih\b/iu', trim((string) $placeholder)) === 1);
+    @endphp
     <select id="{{ $name }}" name="{{ $name }}" @required($required)
             {{ $attributes->except('class')->merge(['class' => 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-zamrud focus:outline-none focus:ring-2 focus:ring-zamrud/20']) }}>
         @if ($placeholder !== null)
-            <option value="">{{ $placeholder }}</option>
+            @if ($placeholderNonOpsi)
+                <option value="" disabled hidden @selected($terpilih === '')>{{ $placeholder }}</option>
+            @else
+                <option value="">{{ $placeholder }}</option>
+            @endif
         @endif
         @foreach ($options as $kunci => $teks)
             <option value="{{ $kunci }}" @selected($terpilih === (string) $kunci)>{{ $teks }}</option>

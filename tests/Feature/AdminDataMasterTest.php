@@ -7,8 +7,8 @@ use App\Models\Guru;
 use App\Models\JenisPelanggaran;
 use App\Models\Kelas;
 use App\Models\Mapel;
-use App\Models\PengaturanSekolah;
 use App\Models\Pengampu;
+use App\Models\PengaturanSekolah;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
@@ -198,7 +198,8 @@ class AdminDataMasterTest extends TestCase
                     && str_contains($laporan['baris_gagal'][1]['alasan'], 'NISN ganda');
             });
 
-        $this->assertDatabaseHas('siswa', ['nis' => '1001', 'nama_siswa' => 'Ani Lestari', 'tanggal_lahir' => '2012-08-17']);
+        $this->assertDatabaseHas('siswa', ['nis' => '1001', 'nama_siswa' => 'Ani Lestari']);
+        $this->assertSame('2012-08-17', Siswa::query()->where('nis', '1001')->firstOrFail()->tanggal_lahir?->toDateString());
         $this->assertDatabaseHas('siswa', ['nis' => '1006', 'jenis_kelamin' => 'L']);
         $this->assertDatabaseMissing('siswa', ['nis' => '1004']);
         $this->assertSame(2, AnggotaKelas::query()->where('kelas_id', $kelas->id)->count());

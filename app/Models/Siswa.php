@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Siswa extends Model
 {
@@ -37,6 +38,11 @@ class Siswa extends Model
         return [
             'tanggal_lahir' => 'date',
         ];
+    }
+
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class, 'siswa_id');
     }
 
     public function anggotaKelas(): HasMany

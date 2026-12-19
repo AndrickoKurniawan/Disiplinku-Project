@@ -538,12 +538,16 @@ class DashboardAnalitikService
                 ->keyBy('bulan')
             : collect();
 
+        $ekspresiBulan = DB::getDriverName() === 'sqlite'
+            ? "CAST(strftime('%m', tanggal_kejadian) AS INTEGER)"
+            : 'MONTH(tanggal_kejadian)';
+
         $kasusBulanan = $semesterId !== null
             ? Kasus::query()
                 ->where('semester_id', $semesterId)
                 ->where('status', '<>', 'dibatalkan')
-                ->selectRaw('MONTH(tanggal_kejadian) as bulan, COUNT(*) as jumlah')
-                ->groupBy(DB::raw('MONTH(tanggal_kejadian)'))
+                ->selectRaw("{$ekspresiBulan} as bulan, COUNT(*) as jumlah")
+                ->groupBy(DB::raw($ekspresiBulan))
                 ->pluck('jumlah', 'bulan')
             : collect();
 

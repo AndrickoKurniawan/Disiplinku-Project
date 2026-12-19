@@ -19,7 +19,11 @@ class ProfilController extends Controller
     public function edit(Request $request): View
     {
         /** @var User $user */
-        $user = $request->user()->load(['guru', 'roles']);
+        $user = $request->user()->load([
+            'guru',
+            'siswa.anggotaKelas' => fn ($q) => $q->where('aktif', true)->with('kelas'),
+            'roles',
+        ]);
 
         return view('profil.edit', [
             'user' => $user,
@@ -32,7 +36,7 @@ class ProfilController extends Controller
     public function update(UpdateProfilRequest $request): RedirectResponse
     {
         /** @var User $user */
-        $user = $request->user()->load('guru');
+        $user = $request->user()->load(['guru', 'siswa']);
         $validated = $request->validated();
 
         $dataLama = [
@@ -41,7 +45,9 @@ class ProfilController extends Controller
             'no_hp' => $user->guru?->no_hp,
         ];
 
-        $namaLengkap = trim((string) $validated['nama_lengkap']);
+        $namaLengkap = $user->isSiswa()
+            ? ($user->siswa?->nama_siswa ?? $user->nama_lengkap)
+            : trim((string) $validated['nama_lengkap']);
         $email = isset($validated['email']) && trim((string) $validated['email']) !== ''
             ? trim((string) $validated['email'])
             : null;

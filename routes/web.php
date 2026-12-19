@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterSiswaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GuruMapel\AbsensiController;
 use App\Http\Controllers\GuruMapel\RekapAbsensiController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LogAktivitasController;
 use App\Http\Controllers\MonitoringAbsensiController;
 use App\Http\Controllers\MonitoringPoinController;
+use App\Http\Controllers\PortalSiswaController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SuratPanggilanController;
 use App\Http\Controllers\SuratPeringatanController;
@@ -41,6 +43,16 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+
+    Route::get('/register', [RegisterSiswaController::class, 'showVerifyForm'])->name('register');
+    Route::post('/register/verifikasi', [RegisterSiswaController::class, 'verify'])
+        ->middleware('throttle:5,1')
+        ->name('register.verify');
+    Route::get('/register/sandi', [RegisterSiswaController::class, 'showPasswordForm'])->name('register.password');
+    Route::post('/register/batal', [RegisterSiswaController::class, 'cancel'])->name('register.cancel');
+    Route::post('/register/sandi', [RegisterSiswaController::class, 'complete'])
+        ->middleware('throttle:5,1')
+        ->name('register.complete');
 
     Route::get('/lupa-sandi', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
 });
@@ -72,6 +84,7 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
             // Guru, akun pengguna & multi-role
             Route::resource('guru', GuruController::class)->except('show')->parameters(['guru' => 'guru']);
             Route::patch('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+            Route::patch('users/{user}/toggle-aktif', [UserController::class, 'toggleAktif'])->name('users.toggle-aktif');
             Route::resource('users', UserController::class)->except('show');
 
             // Kelas, anggota kelas & siswa
@@ -239,5 +252,15 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
             Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
             Route::get('/laporan/pdf', [LaporanController::class, 'cetakPdf'])->name('laporan.pdf');
             Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])->name('log-aktivitas.index');
+        });
+
+    Route::prefix('siswa')
+        ->name('siswa.')
+        ->middleware('role:siswa')
+        ->group(function (): void {
+            Route::get('/dashboard', [PortalSiswaController::class, 'dashboard'])->name('dashboard');
+            Route::get('/absensi', [PortalSiswaController::class, 'absensi'])->name('absensi');
+            Route::get('/pelanggaran', [PortalSiswaController::class, 'pelanggaran'])->name('pelanggaran');
+            Route::get('/surat', [PortalSiswaController::class, 'surat'])->name('surat');
         });
 });

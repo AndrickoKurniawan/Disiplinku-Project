@@ -18,10 +18,16 @@ class AuthAndMultiRoleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_halaman_login_dapat_diakses_dan_rute_register_tertutup(): void
+    public function test_halaman_login_dan_aktivasi_siswa_dapat_diakses_oleh_tamu(): void
     {
-        $this->get('/login')->assertOk();
-        $this->get('/register')->assertNotFound();
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Username / NIS')
+            ->assertSee('Aktivasi Akun Siswa');
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Aktivasi Akun Siswa');
     }
 
     public function test_pengguna_aktif_dapat_login_menggunakan_password_hash_dan_tercatat_di_log(): void
@@ -151,8 +157,8 @@ class AuthAndMultiRoleTest extends TestCase
         // Rute kedua peran dapat diakses secara simultan tanpa perlu berpindah peran
         $dashboardResponse = $this->actingAs($user)->get(route('wali-kelas.dashboard'));
         $dashboardResponse->assertOk();
-        $dashboardResponse->assertSee('Daftar Penugasan Mengajar Semester Aktif');
-        $dashboardResponse->assertSee('Rombongan Belajar Kelas Binaan');
+        $dashboardResponse->assertSee('Penugasan Mengajar Semester Aktif');
+        $dashboardResponse->assertSee('Kelas Binaan Perwalian');
         $dashboardResponse->assertSee('Peran Akun');
         $dashboardResponse->assertDontSee('role-switcher-menu');
         $dashboardResponse->assertDontSee('Mode Peran Aktif');

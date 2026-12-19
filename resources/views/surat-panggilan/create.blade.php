@@ -42,7 +42,7 @@
                 </label>
                 <select id="siswa_id" name="siswa_id" required
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-zamrud focus:outline-none focus:ring-2 focus:ring-zamrud/20">
-                    <option value="">-- Pilih Siswa --</option>
+                    <option value="" disabled hidden selected>-- Pilih Siswa --</option>
                     @foreach ($daftarSiswa as $s)
                         <option value="{{ $s['id'] }}" @selected((int) old('siswa_id', $prefillSiswaId) === (int) $s['id'])>
                             [{{ $s['nama_kelas'] }}] {{ $s['nama_siswa'] }} (NIS {{ $s['nis'] }}) — Ortu/Wali: {{ $s['nama_ortu'] }}
