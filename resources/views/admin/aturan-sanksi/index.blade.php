@@ -68,7 +68,6 @@
                                 @if ($item->perlu_perjanjian) <x-admin.badge warna="slate">Perjanjian</x-admin.badge> @endif
                                 @if ($item->perlu_materai) <x-admin.badge warna="slate">Materai</x-admin.badge> @endif
                                 @if ($item->durasi_skorsing_hari > 0) <x-admin.badge warna="merah">Skorsing {{ $item->durasi_skorsing_hari }} hr</x-admin.badge> @endif
-                                @if ($item->perlu_persetujuan_kepsek) <x-admin.badge warna="emas">Setuju Kepsek</x-admin.badge> @endif
                             </div>
                         </td>
                         <td><x-admin.badge :warna="$item->aktif ? 'hijau' : 'slate'">{{ $item->aktif ? 'Aktif' : 'Nonaktif' }}</x-admin.badge></td>

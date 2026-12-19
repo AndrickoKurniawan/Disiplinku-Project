@@ -286,12 +286,12 @@
             @php
                 $pintasanAdmin = [
                     ['label' => 'Tahun Ajaran & Semester', 'ket' => 'Aktifkan semester berjalan', 'route' => 'admin.semester.index'],
-                    ['label' => 'Data Siswa & Dapodik', 'ket' => 'Kelola data & impor siswa', 'route' => 'admin.siswa.index'],
+                    ['label' => 'Data Siswa', 'ket' => 'Kelola data & impor siswa', 'route' => 'admin.siswa.index'],
                     ['label' => 'Data Guru', 'ket' => 'Biodata pendidik & NIP', 'route' => 'admin.guru.index'],
                     ['label' => 'Akun & Multi-Role', 'ket' => 'Hak akses login pengguna', 'route' => 'admin.users.index'],
                     ['label' => 'Kelas & Rombel', 'ket' => 'Rombel & wali kelas', 'route' => 'admin.kelas.index'],
                     ['label' => 'Penugasan Pengampu', 'ket' => 'Relasi guru, mapel & kelas', 'route' => 'admin.pengampu.index'],
-                    ['label' => '31 Pasal Pelanggaran', 'ket' => 'Bobot poin & kategori', 'route' => 'admin.jenis-pelanggaran.index'],
+                    ['label' => 'Pasal Tata Tertib', 'ket' => 'Bobot poin & kategori', 'route' => 'admin.jenis-pelanggaran.index'],
                     ['label' => 'Aturan SP & Sanksi', 'ket' => 'Ambang Alfa & jenjang poin', 'route' => 'admin.aturan-sanksi.index'],
                 ];
             @endphp
@@ -886,9 +886,9 @@
                                 Audit Kepatuhan
                             </x-admin.button>
                         @endif
-                        @if (\Illuminate\Support\Facades\Route::has('kepala-sekolah.persetujuan-sp.index'))
-                            <x-admin.button :href="route('kepala-sekolah.persetujuan-sp.index')" variant="emas" size="sm">
-                                Persetujuan SP
+                        @if (\Illuminate\Support\Facades\Route::has('kepala-sekolah.daftar-sp.index'))
+                            <x-admin.button :href="route('kepala-sekolah.daftar-sp.index')" variant="emas" size="sm">
+                                Daftar SP Terbit
                             </x-admin.button>
                         @endif
                     </div>

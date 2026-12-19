@@ -179,6 +179,8 @@
         }
 
         $labelPenandaTangan = match (true) {
+            $userPembuat && method_exists($userPembuat, 'hasRole') && $userPembuat->hasRole('bk') => 'Guru BK,',
+            $userPembuat && method_exists($userPembuat, 'hasRole') && $userPembuat->hasRole('wali_kelas') => 'Wali Kelas,',
             in_array($rolePembuat, ['bk', 'guru_bk', 'guru bk', 'konselor'], true)
                 || str_contains($rolePembuat, 'bk') => 'Guru BK,',
             in_array($rolePembuat, ['wali_kelas', 'wali kelas'], true)

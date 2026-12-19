@@ -22,12 +22,10 @@ class MonitoringPoinController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $isWaliKelas = ! $user->hasAnyRole(['admin', 'bk']) && $user->hasRole('wali_kelas');
+        $isWaliKelas = ! $user->hasRole('bk') && $user->hasRole('wali_kelas');
         $prefixRute = match (true) {
-            $request->routeIs('admin.*') && $user->hasRole('admin') => 'admin',
             $request->routeIs('bk.*') && $user->hasRole('bk') => 'bk',
             $request->routeIs('wali-kelas.*') && $user->hasRole('wali_kelas') => 'wali-kelas',
-            $user->hasRole('admin') => 'admin',
             $user->hasRole('bk') => 'bk',
             default => 'wali-kelas',
         };

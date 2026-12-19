@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <x-admin.header judul="Data Siswa" subjudul="Kelola data induk siswa dan impor massal dari Excel (Dapodik).">
+    <x-admin.header judul="Data Siswa" subjudul="Kelola data induk siswa dan impor massal dari template Excel.">
         <x-admin.button :href="route('admin.siswa.import')" variant="secondary">Impor Excel</x-admin.button>
         <x-admin.button :href="route('admin.siswa.create')" variant="emas">+ Tambah Siswa</x-admin.button>
     </x-admin.header>

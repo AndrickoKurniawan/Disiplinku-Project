@@ -225,7 +225,22 @@ class SuratPeringatanController extends Controller
 
             $tingkatSp = (int) ($tervalidasi['tingkat_sp'] ?: $dataKandidat->tingkat_sp);
 
-            $surat = DB::transaction(function () use ($request, $tervalidasi, $dataKandidat, $tingkatSp): SuratPeringatan {
+            $surat = DB::transaction(function () use ($request, $tervalidasi, $dataKandidat, $tingkatSp): ?SuratPeringatan {
+                DB::table('siswa')->where('id', (int) $dataKandidat->siswa_id)->lockForUpdate()->first();
+
+                $sudahAda = SuratPeringatan::query()
+                    ->where('jalur', 'alfa')
+                    ->where('siswa_id', (int) $dataKandidat->siswa_id)
+                    ->where('mapel_id', (int) $dataKandidat->mapel_id)
+                    ->where('semester_id', (int) $dataKandidat->semester_id)
+                    ->where('status', '!=', 'dibatalkan')
+                    ->whereRaw('COALESCE(tingkat_sp, 0) >= ?', [$tingkatSp])
+                    ->exists();
+
+                if ($sudahAda) {
+                    return null;
+                }
+
                 $nomorSurat = $this->nomorSuratService->generate(
                     NomorSuratService::JENIS_SP,
                     $tervalidasi['tanggal_terbit']
@@ -274,6 +289,10 @@ class SuratPeringatanController extends Controller
 
                 return $sp;
             });
+
+            if ($surat === null) {
+                return back()->withInput()->with('error', 'Surat Peringatan untuk siswa, mapel, dan tingkat ini sudah diterbitkan (mencegah penerbitan ganda).');
+            }
         } else {
             $bagian = explode('|', $tervalidasi['kandidat_key']);
             if (count($bagian) !== 2) {
@@ -290,10 +309,19 @@ class SuratPeringatanController extends Controller
 
             $this->pastikanBolehAksesKelas($request, (int) $dataKandidat->kelas_id, $konteks);
 
+            $penanggungJawab = AturanSanksiPoin::query()
+                ->whereKey((int) $dataKandidat->aturan_sanksi_poin_id)
+                ->value('penanggung_jawab');
+            if (in_array($penanggungJawab, ['bk', 'kepala_sekolah'], true) && ! $request->user()->hasRole('bk')) {
+                abort(403, 'Jenjang sanksi poin ini hanya dapat diterbitkan oleh Guru BK.');
+            }
+
             $tingkatSpDefault = $dataKandidat->tingkat_sp !== null
                 ? (int) $dataKandidat->tingkat_sp
-                : 1;
-            $tingkatSp = (int) ($tervalidasi['tingkat_sp'] ?: $tingkatSpDefault);
+                : null;
+            $tingkatSp = ! empty($tervalidasi['tingkat_sp'])
+                ? (int) $tervalidasi['tingkat_sp']
+                : $tingkatSpDefault;
             $perluMaterai = $request->has('perlu_materai')
                 ? $request->boolean('perlu_materai')
                 : (bool) $dataKandidat->perlu_materai;
@@ -304,7 +332,29 @@ class SuratPeringatanController extends Controller
                 ->orderByDesc('semester')
                 ->first() ?? $semesterAktif;
 
-            $surat = DB::transaction(function () use ($request, $tervalidasi, $dataKandidat, $tingkatSp, $perluMaterai, $semesterReferensi): SuratPeringatan {
+            $surat = DB::transaction(function () use ($request, $tervalidasi, $dataKandidat, $tingkatSp, $perluMaterai, $semesterReferensi): ?SuratPeringatan {
+                DB::table('siswa')->where('id', (int) $dataKandidat->siswa_id)->lockForUpdate()->first();
+
+                $sudahAda = DB::table('surat_peringatan as sp')
+                    ->leftJoin('aturan_sanksi_poin as asp_issued', 'asp_issued.id', '=', 'sp.aturan_sanksi_poin_id')
+                    ->where('sp.jalur', 'poin')
+                    ->where('sp.siswa_id', (int) $dataKandidat->siswa_id)
+                    ->where('sp.tahun_ajaran', (string) $dataKandidat->tahun_ajaran)
+                    ->where('sp.status', '!=', 'dibatalkan')
+                    ->where(function ($q) use ($dataKandidat): void {
+                        $q->where('sp.aturan_sanksi_poin_id', (int) $dataKandidat->aturan_sanksi_poin_id)
+                            ->orWhereRaw('COALESCE(asp_issued.jenjang, 0) >= ?', [(int) $dataKandidat->jenjang])
+                            ->orWhereRaw('COALESCE(asp_issued.batas_poin, 0) >= ?', [(int) $dataKandidat->batas_poin]);
+                        if ($dataKandidat->tingkat_sp !== null) {
+                            $q->orWhereRaw('COALESCE(sp.tingkat_sp, 0) >= ?', [(int) $dataKandidat->tingkat_sp]);
+                        }
+                    })
+                    ->exists();
+
+                if ($sudahAda) {
+                    return null;
+                }
+
                 $nomorSurat = $this->nomorSuratService->generate(
                     NomorSuratService::JENIS_SP,
                     $tervalidasi['tanggal_terbit']
@@ -336,7 +386,7 @@ class SuratPeringatanController extends Controller
                 LogAktivitas::catat(
                     aksi: 'terbitkan_sp',
                     modul: 'surat_peringatan',
-                    deskripsi: "Menerbitkan SP {$tingkatSp} Jalur Poin ({$sp->nomor_surat}) untuk {$dataKandidat->nama_siswa} ({$dataKandidat->nama_kelas}) dengan akumulasi {$dataKandidat->total_poin} poin.",
+                    deskripsi: "Menerbitkan ".($tingkatSp !== null ? "SP {$tingkatSp}" : 'Peringatan Tertulis')." Jalur Poin ({$sp->nomor_surat}) untuk {$dataKandidat->nama_siswa} ({$dataKandidat->nama_kelas}) dengan akumulasi {$dataKandidat->total_poin} poin.",
                     tabelReferensi: 'surat_peringatan',
                     referensiId: $sp->id,
                     dataBaru: [
@@ -353,6 +403,10 @@ class SuratPeringatanController extends Controller
 
                 return $sp;
             });
+
+            if ($surat === null) {
+                return back()->withInput()->with('error', 'Sanksi/SP untuk siswa dan jenjang poin ini sudah diterbitkan (mencegah penerbitan ganda).');
+            }
         }
 
         return redirect()

@@ -77,6 +77,13 @@ class UserController extends Controller
                 'wajib_ganti_password' => true,
             ]);
 
+            if ($user->guru_id !== null && filled($user->email)) {
+                $guru = Guru::query()->find($user->guru_id);
+                if ($guru !== null && $guru->email !== $user->email) {
+                    $guru->update(['email' => $user->email]);
+                }
+            }
+
             $this->sinkronPeranTambahan($user, $data['roles_tambahan'] ?? []);
 
             return $user;
@@ -119,6 +126,13 @@ class UserController extends Controller
                 'role' => $data['role'],
                 'aktif' => $data['aktif'],
             ]);
+
+            if ($user->guru_id !== null && ($user->wasChanged('email') || ($user->wasChanged('guru_id') && filled($user->email)))) {
+                $guru = Guru::query()->find($user->guru_id);
+                if ($guru !== null && $guru->email !== $user->email) {
+                    $guru->update(['email' => $user->email]);
+                }
+            }
 
             $this->sinkronPeranTambahan($user, $data['roles_tambahan'] ?? []);
         });
@@ -183,11 +197,13 @@ class UserController extends Controller
             ->when($user->exists, fn ($q) => $q->whereKeyNot($user->getKey()))
             ->pluck('guru_id');
 
-        $opsiGuru = Guru::query()
+        $daftarGuru = Guru::query()
             ->whereNotIn('id', $guruTerpakai)
             ->orderBy('nama_lengkap')
-            ->pluck('nama_lengkap', 'id')
-            ->all();
+            ->get(['id', 'nama_lengkap', 'email']);
+
+        $opsiGuru = $daftarGuru->pluck('nama_lengkap', 'id')->all();
+        $emailGuru = $daftarGuru->whereNotNull('email')->pluck('email', 'id')->all();
 
         $peranTambahan = $user->exists
             ? $user->roles()->pluck('role')->reject(fn ($r) => $r === $user->role)->values()->all()
@@ -196,6 +212,7 @@ class UserController extends Controller
         return [
             'user' => $user,
             'opsiGuru' => $opsiGuru,
+            'emailGuru' => $emailGuru,
             'peranTambahan' => $peranTambahan,
             'labelPeran' => User::ROLE_LABELS,
         ];

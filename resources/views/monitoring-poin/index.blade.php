@@ -230,9 +230,6 @@
                                 @if ($item->durasi_skorsing_hari)
                                     <span class="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-800">Skorsing {{ $item->durasi_skorsing_hari }} Hari</span>
                                 @endif
-                                @if ($item->perlu_persetujuan_kepsek)
-                                    <span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-800">Persetujuan Kepsek</span>
-                                @endif
                             </div>
                         </td>
                         @if ($prefixRute !== 'admin')

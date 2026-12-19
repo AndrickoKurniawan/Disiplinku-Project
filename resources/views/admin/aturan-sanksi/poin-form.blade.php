@@ -35,7 +35,6 @@
                     <x-admin.checkbox name="perlu_panggilan_ortu" label="Panggil orang tua" :checked="$aturan->perlu_panggilan_ortu" />
                     <x-admin.checkbox name="perlu_perjanjian" label="Surat perjanjian tertulis" :checked="$aturan->perlu_perjanjian" />
                     <x-admin.checkbox name="perlu_materai" label="Perjanjian bermaterai" :checked="$aturan->perlu_materai" />
-                    <x-admin.checkbox name="perlu_persetujuan_kepsek" label="Perlu persetujuan Kepala Sekolah" :checked="$aturan->perlu_persetujuan_kepsek" />
                     <x-admin.checkbox name="aktif" label="Jenjang aktif" :checked="$aturan->aktif" />
                 </div>
             </fieldset>

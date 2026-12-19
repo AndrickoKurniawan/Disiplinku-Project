@@ -139,7 +139,7 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        $cakupanSekolahPenuh = $punyaAdmin || $punyaKepsek || $punyaBk;
+        $cakupanSekolahPenuh = $punyaKepsek || $punyaBk;
 
         if ($isAdminMurni) {
             $peringatanKehadiran = [
@@ -289,11 +289,12 @@ class DashboardController extends Controller
             : collect();
 
         $prefixRute = match (true) {
-            $punyaAdmin => 'admin',
+            $isAdminMurni => 'admin',
             $punyaKepsek => 'kepala-sekolah',
             $punyaBk => 'bk',
             $punyaWaliKelas => 'wali-kelas',
-            default => 'guru-mapel',
+            $punyaGuruMapel => 'guru-mapel',
+            default => 'admin',
         };
 
         [$judulHalaman, $deskripsiPeran] = $this->susunJudulDanDeskripsi($user, $peranUtama, $isMultiRole, $batas);
@@ -316,6 +317,7 @@ class DashboardController extends Controller
             peringatanPoin: $peringatanPoin,
             ringkasanKasusSp: $ringkasanKasusSp,
             analitikEksekutif: $analitikEksekutif,
+            prefixRute: $prefixRute,
         );
 
         return view('dashboard.index', [
@@ -406,6 +408,7 @@ class DashboardController extends Controller
         array $peringatanPoin,
         array $ringkasanKasusSp,
         ?array $analitikEksekutif,
+        string $prefixRute = 'admin',
     ): array {
         $ruteJikaAda = fn (string $nama, array $param = []): ?string => Route::has($nama) ? route($nama, $param) : null;
 
@@ -561,6 +564,59 @@ class DashboardController extends Controller
         }
 
         if ($peranUtama === 'admin') {
+            if ($prefixRute === 'admin') {
+                $pengampuAktifSmt = \App\Models\Pengampu::query()
+                    ->where('aktif', true)
+                    ->when($semesterAktif !== null, fn ($q) => $q->where('semester_id', $semesterAktif->id))
+                    ->count();
+
+                return [
+                    [
+                        'label' => 'Siswa & Rombel Aktif',
+                        'nilai' => Siswa::query()->where('status_siswa', 'aktif')->count(),
+                        'keterangan' => Kelas::query()->where('aktif', true)->count().' rombel • '.Mapel::query()->where('aktif', true)->count().' mapel aktif',
+                        'aksen' => 'zamrud',
+                        'prioritas' => 'normal',
+                        'url' => $ruteJikaAda('admin.siswa.index'),
+                        'cta' => 'Kelola Siswa →',
+                    ],
+                    [
+                        'label' => 'Pendidik & Akun',
+                        'nilai' => Guru::query()->where('aktif', true)->count(),
+                        'keterangan' => User::query()->where('aktif', true)->count().' akun sistem aktif',
+                        'aksen' => 'emas',
+                        'prioritas' => 'normal',
+                        'url' => $ruteJikaAda('admin.users.index'),
+                        'cta' => 'Kelola Akun →',
+                    ],
+                    [
+                        'label' => 'Penugasan Pengampu',
+                        'nilai' => $pengampuAktifSmt,
+                        'keterangan' => $semesterAktif !== null
+                            ? 'TA '.$semesterAktif->tahun_ajaran.' • '.ucfirst($semesterAktif->semester)
+                            : 'Belum ada semester aktif',
+                        'aksen' => 'zamrud',
+                        'prioritas' => 'normal',
+                        'url' => $ruteJikaAda('admin.pengampu.index'),
+                        'cta' => 'Kelola Pengampu →',
+                    ],
+                    [
+                        'label' => 'Aturan Sanksi Poin',
+                        'nilai' => \App\Models\AturanSanksiPoin::query()->where('aktif', true)->count(),
+                        'keterangan' => 'Jenjang sanksi poin aktif',
+                        'aksen' => 'emas',
+                        'prioritas' => 'normal',
+                        'url' => $ruteJikaAda('admin.aturan-sanksi.index'),
+                        'cta' => 'Kelola Aturan →',
+                    ],
+                ];
+            }
+
+            $urlPoinAdminMulti = $ruteJikaAda($prefixRute.'.monitoring-poin.index')
+                ?? $ruteJikaAda($prefixRute.'.laporan.index');
+            $urlKasusAdminMulti = $ruteJikaAda($prefixRute.'.kasus.index')
+                ?? $ruteJikaAda($prefixRute.'.laporan.index');
+
             return [
                 [
                     'label' => 'Siswa & Rombel Aktif',
@@ -590,10 +646,10 @@ class DashboardController extends Controller
                         : 'normal',
                     'url' => $tampilkanPeringatanDini
                         ? '#pusat-peringatan-dini'
-                        : $ruteJikaAda('admin.monitoring-poin.index'),
+                        : $urlPoinAdminMulti,
                     'cta' => $tampilkanPeringatanDini
                         ? ($jumlahPeringatanDini > 0 ? 'Lihat Peringatan →' : null)
-                        : 'Monitoring Poin →',
+                        : ($urlPoinAdminMulti ? ($ruteJikaAda($prefixRute.'.monitoring-poin.index') ? 'Monitoring Poin →' : 'Lihat Laporan →') : null),
                 ],
                 [
                     'label' => 'Kasus & SP Terbit',
@@ -603,8 +659,8 @@ class DashboardController extends Controller
                         : 'Kasus semester ini / SP tahun ajaran',
                     'aksen' => 'emas',
                     'prioritas' => $tampilkanPeringatanDini && $kasusAktif > 0 ? 'peringatan' : 'normal',
-                    'url' => $ruteJikaAda('admin.kasus.index'),
-                    'cta' => 'Pantau Kasus →',
+                    'url' => $urlKasusAdminMulti,
+                    'cta' => $urlKasusAdminMulti ? ($ruteJikaAda($prefixRute.'.kasus.index') ? 'Pantau Kasus →' : 'Lihat Laporan →') : null,
                 ],
             ];
         }
@@ -644,8 +700,8 @@ class DashboardController extends Controller
                     'prioritas' => $tampilkanPeringatanDini
                         ? ($totalAntreanSp > 0 ? 'kritis' : ($jumlahPeringatanDini > 0 ? 'bahaya' : 'normal'))
                         : 'normal',
-                    'url' => $ruteJikaAda('kepala-sekolah.persetujuan-sp.index'),
-                    'cta' => 'Cek Persetujuan SP →',
+                    'url' => $ruteJikaAda('kepala-sekolah.daftar-sp.index'),
+                    'cta' => 'Lihat Daftar SP →',
                 ],
                 [
                     'label' => 'Kepatuhan Input Absensi',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AnggotaKelas;
+use App\Models\LogAktivitas;
 use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\SaldoAwalAbsensi;
@@ -90,7 +91,14 @@ class SaldoAwalAbsensiController extends Controller
 
         $this->pastikanSiswaBolehDiakses($request, (int) $validated['siswa_id']);
 
-        SaldoAwalAbsensi::query()->updateOrCreate(
+        $sebelumnya = SaldoAwalAbsensi::query()
+            ->where('siswa_id', $validated['siswa_id'])
+            ->where('mapel_id', $validated['mapel_id'])
+            ->where('semester_id', $validated['semester_id'])
+            ->first();
+        $dataLama = $sebelumnya?->only(['semester_id', 'siswa_id', 'mapel_id', 'sakit', 'izin', 'alfa', 'catatan']);
+
+        $saldo = SaldoAwalAbsensi::query()->updateOrCreate(
             [
                 'siswa_id' => $validated['siswa_id'],
                 'mapel_id' => $validated['mapel_id'],
@@ -102,6 +110,17 @@ class SaldoAwalAbsensiController extends Controller
                 'alfa' => $validated['alfa'],
                 'catatan' => $validated['catatan'] ?? null,
             ]
+        );
+
+        LogAktivitas::catat(
+            aksi: $sebelumnya ? 'UBAH' : 'TAMBAH',
+            modul: 'Saldo Awal Absensi',
+            deskripsi: ($sebelumnya ? 'Memperbarui' : 'Menyimpan')." saldo awal absensi siswa ID {$saldo->siswa_id} (mapel ID {$saldo->mapel_id}, semester ID {$saldo->semester_id}).",
+            tabelReferensi: $saldo->getTable(),
+            referensiId: $saldo->id,
+            dataLama: $dataLama,
+            dataBaru: $saldo->only(['semester_id', 'siswa_id', 'mapel_id', 'sakit', 'izin', 'alfa', 'catatan']),
+            request: $request,
         );
 
         $prefixRute = $this->tentukanPrefixRute($request);
@@ -125,7 +144,19 @@ class SaldoAwalAbsensiController extends Controller
             'catatan' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $dataLama = $saldoAwalAbsensi->only(['semester_id', 'siswa_id', 'mapel_id', 'sakit', 'izin', 'alfa', 'catatan']);
         $saldoAwalAbsensi->update($validated);
+
+        LogAktivitas::catat(
+            aksi: 'UBAH',
+            modul: 'Saldo Awal Absensi',
+            deskripsi: "Memperbarui saldo awal absensi siswa ID {$saldoAwalAbsensi->siswa_id} (mapel ID {$saldoAwalAbsensi->mapel_id}, semester ID {$saldoAwalAbsensi->semester_id}).",
+            tabelReferensi: $saldoAwalAbsensi->getTable(),
+            referensiId: $saldoAwalAbsensi->id,
+            dataLama: $dataLama,
+            dataBaru: $saldoAwalAbsensi->only(['semester_id', 'siswa_id', 'mapel_id', 'sakit', 'izin', 'alfa', 'catatan']),
+            request: $request,
+        );
 
         $prefixRute = $this->tentukanPrefixRute($request);
 
@@ -141,8 +172,21 @@ class SaldoAwalAbsensiController extends Controller
     {
         $this->pastikanSiswaBolehDiakses($request, (int) $saldoAwalAbsensi->siswa_id);
 
+        $saldoId = $saldoAwalAbsensi->id;
+        $tabelRef = $saldoAwalAbsensi->getTable();
         $semesterId = $saldoAwalAbsensi->semester_id;
+        $dataLama = $saldoAwalAbsensi->only(['semester_id', 'siswa_id', 'mapel_id', 'sakit', 'izin', 'alfa', 'catatan']);
         $saldoAwalAbsensi->delete();
+
+        LogAktivitas::catat(
+            aksi: 'HAPUS',
+            modul: 'Saldo Awal Absensi',
+            deskripsi: "Menghapus saldo awal absensi siswa ID {$dataLama['siswa_id']} (mapel ID {$dataLama['mapel_id']}, semester ID {$semesterId}).",
+            tabelReferensi: $tabelRef,
+            referensiId: $saldoId,
+            dataLama: $dataLama,
+            request: $request,
+        );
 
         $prefixRute = $this->tentukanPrefixRute($request);
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GuruMapel;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\LogAktivitas;
 use App\Models\AnggotaKelas;
 use App\Models\Pengampu;
 use App\Models\Pertemuan;
@@ -70,7 +71,6 @@ class AbsensiController extends Controller
                 'absensi as total_sakit' => fn ($q) => $q->where('status', 'S'),
                 'absensi as total_izin' => fn ($q) => $q->where('status', 'I'),
                 'absensi as total_alfa' => fn ($q) => $q->where('status', 'A'),
-                'absensi as total_terlambat' => fn ($q) => $q->where('status', 'T'),
             ])
             ->orderByDesc('pertemuan_ke')
             ->paginate(15);
@@ -106,7 +106,7 @@ class AbsensiController extends Controller
     }
 
     /**
-     * Simpan pertemuan baru beserta absensi siswa (H, S, I, A, T).
+     * Simpan pertemuan baru beserta absensi siswa (H, S, I, A).
      */
     public function store(Request $request, Pengampu $pengampu): RedirectResponse
     {
@@ -114,7 +114,7 @@ class AbsensiController extends Controller
 
         $validated = $this->validasiPertemuan($request, $pengampu);
 
-        DB::transaction(function () use ($validated, $pengampu, $request): void {
+        $pertemuan = DB::transaction(function () use ($validated, $pengampu, $request): Pertemuan {
             $pertemuan = Pertemuan::query()->create([
                 'pengampu_id' => $pengampu->id,
                 'pertemuan_ke' => $validated['pertemuan_ke'],
@@ -125,7 +125,25 @@ class AbsensiController extends Controller
             ]);
 
             $this->simpanDetailAbsensi($pertemuan, $validated['absensi'] ?? []);
+
+            return $pertemuan;
         });
+
+        LogAktivitas::catat(
+            aksi: 'TAMBAH',
+            modul: 'Absensi',
+            deskripsi: "Mencatat pertemuan ke-{$pertemuan->pertemuan_ke} dan absensi siswa (pengampu ID {$pengampu->id}).",
+            tabelReferensi: $pertemuan->getTable(),
+            referensiId: $pertemuan->id,
+            dataBaru: [
+                'pengampu_id' => $pengampu->id,
+                'pertemuan_ke' => $pertemuan->pertemuan_ke,
+                'tanggal' => $validated['tanggal'],
+                'jam_ke' => $validated['jam_ke'] ?? null,
+                'jumlah_absensi' => count($validated['absensi'] ?? []),
+            ],
+            request: $request,
+        );
 
         return redirect()
             ->route('guru-mapel.absensi.riwayat', $pengampu)
@@ -163,6 +181,14 @@ class AbsensiController extends Controller
 
         $validated = $this->validasiPertemuan($request, $pengampu, $pertemuan);
 
+        $dataLama = [
+            'pertemuan_ke' => $pertemuan->pertemuan_ke,
+            'tanggal' => $pertemuan->getRawOriginal('tanggal'),
+            'jam_ke' => $pertemuan->jam_ke,
+            'materi' => $pertemuan->materi,
+            'jumlah_absensi' => $pertemuan->absensi()->count(),
+        ];
+
         DB::transaction(function () use ($validated, $pertemuan): void {
             $pertemuan->update([
                 'pertemuan_ke' => $validated['pertemuan_ke'],
@@ -173,6 +199,23 @@ class AbsensiController extends Controller
 
             $this->simpanDetailAbsensi($pertemuan, $validated['absensi'] ?? []);
         });
+
+        LogAktivitas::catat(
+            aksi: 'UBAH',
+            modul: 'Absensi',
+            deskripsi: "Memperbarui pertemuan ke-{$validated['pertemuan_ke']} dan absensi siswa (pengampu ID {$pengampu->id}).",
+            tabelReferensi: $pertemuan->getTable(),
+            referensiId: $pertemuan->id,
+            dataLama: $dataLama,
+            dataBaru: [
+                'pertemuan_ke' => $validated['pertemuan_ke'],
+                'tanggal' => $validated['tanggal'],
+                'jam_ke' => $validated['jam_ke'] ?? null,
+                'materi' => $validated['materi'] ?? null,
+                'jumlah_absensi' => count($validated['absensi'] ?? []),
+            ],
+            request: $request,
+        );
 
         return redirect()
             ->route('guru-mapel.absensi.riwayat', $pengampu)
@@ -187,8 +230,28 @@ class AbsensiController extends Controller
         Gate::authorize('manage', $pengampu);
         abort_unless((int) $pertemuan->pengampu_id === (int) $pengampu->id, 404);
 
+        $pertemuanId = $pertemuan->id;
+        $tabelRef = $pertemuan->getTable();
         $nomorPertemuan = $pertemuan->pertemuan_ke;
+        $dataLama = [
+            'pengampu_id' => $pengampu->id,
+            'pertemuan_ke' => $pertemuan->pertemuan_ke,
+            'tanggal' => $pertemuan->getRawOriginal('tanggal'),
+            'jam_ke' => $pertemuan->jam_ke,
+            'materi' => $pertemuan->materi,
+            'jumlah_absensi' => $pertemuan->absensi()->count(),
+        ];
         $pertemuan->delete();
+
+        LogAktivitas::catat(
+            aksi: 'HAPUS',
+            modul: 'Absensi',
+            deskripsi: "Menghapus pertemuan ke-{$nomorPertemuan} beserta absensinya (pengampu ID {$pengampu->id}).",
+            tabelReferensi: $tabelRef,
+            referensiId: $pertemuanId,
+            dataLama: $dataLama,
+            request: request(),
+        );
 
         return redirect()
             ->route('guru-mapel.absensi.riwayat', $pengampu)
@@ -234,7 +297,7 @@ class AbsensiController extends Controller
             'jam_ke' => ['nullable', 'string', 'max:20'],
             'materi' => ['nullable', 'string', 'max:255'],
             'absensi' => ['nullable', 'array'],
-            'absensi.*.status' => ['required', 'in:H,S,I,A,T'],
+            'absensi.*.status' => ['required', 'in:H,S,I,A'],
             'absensi.*.keterangan' => ['nullable', 'string', 'max:255'],
         ], [
             'pertemuan_ke.unique' => 'Pertemuan ke- tersebut sudah tercatat pada kelas & mapel ini.',

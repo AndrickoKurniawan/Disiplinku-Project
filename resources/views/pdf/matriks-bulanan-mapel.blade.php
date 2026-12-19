@@ -189,7 +189,7 @@
         $namaKepsek = $pengaturan->nama_kepala_sekolah ?: '........................................';
         $nipKepsek = $pengaturan->nip_kepala_sekolah ?: '-';
 
-        $namaGuru = $guru?->nama_guru ?: (auth()->user()?->nama_lengkap ?? '........................................');
+        $namaGuru = $guru?->nama_lengkap ?: (auth()->user()?->nama_lengkap ?? '........................................');
         $nipGuru = $guru?->nip ?: '-';
 
         $semesterLabel = $pengampu->semester

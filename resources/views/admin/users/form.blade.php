@@ -48,9 +48,9 @@
                 <p class="mb-3 text-xs text-slate-500">Centang peran tambahan yang aktif secara bersamaan pada akun pengguna ini.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($labelPeran as $kode => $label)
-                        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
+                        <label data-peran-opsi="{{ $kode }}" class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
                             <input type="checkbox" name="roles_tambahan[]" value="{{ $kode }}" @checked(in_array($kode, (array) $tambahanTerpilih, true))
-                                   class="h-4 w-4 rounded border-slate-300 accent-[#0F5132]">
+                                   class="h-4 w-4 rounded border-slate-300 accent-zamrud">
                             <span class="text-slate-700">{{ $label }}</span>
                         </label>
                     @endforeach
@@ -73,17 +73,62 @@
             const wrapperNama = document.getElementById('wrapper-nama-lengkap');
             const inputNama = wrapperNama?.querySelector('input[name="nama_lengkap"]');
 
-            if (!selectGuru || !wrapperNama || !inputNama) return;
+            if (selectGuru && wrapperNama && inputNama) {
+                const aturTampilanNama = () => {
+                    const tertautGuru = selectGuru.value !== '';
+                    wrapperNama.classList.toggle('hidden', tertautGuru);
+                    inputNama.required = !tertautGuru;
+                    inputNama.disabled = tertautGuru;
+                };
 
-            const aturTampilanNama = () => {
-                const tertautGuru = selectGuru.value !== '';
-                wrapperNama.classList.toggle('hidden', tertautGuru);
-                inputNama.required = !tertautGuru;
-                inputNama.disabled = tertautGuru;
-            };
+                selectGuru.addEventListener('change', aturTampilanNama);
+                aturTampilanNama();
+            }
 
-            selectGuru.addEventListener('change', aturTampilanNama);
-            aturTampilanNama();
+            const selectRole = document.querySelector('select[name="role"]');
+            const opsiTambahan = document.querySelectorAll('[data-peran-opsi]');
+
+            if (selectRole && opsiTambahan.length > 0) {
+                const aturPeranTambahan = () => {
+                    const utama = selectRole.value;
+                    opsiTambahan.forEach((labelEl) => {
+                        const kode = labelEl.getAttribute('data-peran-opsi');
+                        const cb = labelEl.querySelector('input[type="checkbox"]');
+                        const samaUtama = kode === utama;
+                        labelEl.classList.toggle('hidden', samaUtama);
+                        if (cb) {
+                            cb.disabled = samaUtama;
+                            if (samaUtama) cb.checked = false;
+                        }
+                    });
+                };
+
+                selectRole.addEventListener('change', aturPeranTambahan);
+                aturPeranTambahan();
+            }
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const selectGuru = document.querySelector('select[name="guru_id"]');
+            const inputEmail = document.querySelector('input[name="email"]');
+            if (!selectGuru || !inputEmail) return;
+
+            const emailGuruMap = @json($emailGuru ?? []);
+            let emailDiisiOtomatis = '';
+
+            selectGuru.addEventListener('change', () => {
+                const nilaiSaatIni = inputEmail.value.trim();
+                const emailBaru = (emailGuruMap[selectGuru.value] || '').trim();
+
+                if (nilaiSaatIni === '' || nilaiSaatIni === emailDiisiOtomatis) {
+                    if (emailBaru !== '' || nilaiSaatIni === emailDiisiOtomatis) {
+                        inputEmail.value = emailBaru;
+                        emailDiisiOtomatis = emailBaru;
+                    }
+                }
+            });
         })();
     </script>
 @endsection

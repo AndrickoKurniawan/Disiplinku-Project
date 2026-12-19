@@ -6,17 +6,18 @@
 
     $punyaPeran = fn (string $role): bool => $authUser ? $authUser->hasRole($role) : ($role === 'guru_mapel');
     $punyaSalahSatuPeran = fn (array $roles): bool => $authUser ? $authUser->hasAnyRole($roles) : in_array('guru_mapel', $roles, true);
+    $isAdminMurniSidebar = $punyaPeran('admin') && ! $punyaSalahSatuPeran(['bk', 'wali_kelas', 'kepala_sekolah', 'guru_mapel']);
 
-    // Hitung badge notifikasi merah untuk menu prioritas (re-use data dashboard agar hemat query)
-    $sidebarRingkasan = $ringkasanKasusSp ?? null;
+    // Hitung badge hanya untuk peran yang memiliki antrean tindak lanjut (BK / Wali Kelas)
+    $sidebarRingkasan = $isAdminMurniSidebar ? null : ($ringkasanKasusSp ?? null);
 
-    if ($sidebarRingkasan === null && $authUser !== null && $punyaSalahSatuPeran(['admin', 'bk', 'wali_kelas', 'kepala_sekolah', 'guru_mapel'])) {
+    if ($sidebarRingkasan === null && $authUser !== null && ! $isAdminMurniSidebar && $punyaSalahSatuPeran(['bk', 'wali_kelas'])) {
         try {
             $semAktifSidebar = \App\Models\Semester::query()->aktif()->first()
                 ?? \App\Models\Semester::query()->orderByDesc('tahun_ajaran')->orderByDesc('semester')->first();
 
             $analitikSidebar = app(\App\Services\DashboardAnalitikService::class);
-            $cakupanPenuhSidebar = $punyaSalahSatuPeran(['admin', 'kepala_sekolah', 'bk']);
+            $cakupanPenuhSidebar = $punyaSalahSatuPeran(['kepala_sekolah', 'bk']);
 
             if ($cakupanPenuhSidebar) {
                 $sidebarRingkasan = $analitikSidebar->ringkasanKasusDanSp(
@@ -108,18 +109,26 @@
             'items' => [
                 ['label' => 'Tahun Ajaran & Semester', 'route' => 'admin.semester.index', 'active' => 'admin.semester.*', 'icon' => 'calendar'],
                 ['label' => 'Data Guru', 'route' => 'admin.guru.index', 'active' => 'admin.guru.*', 'icon' => 'academic'],
-                ['label' => 'Akun & Multi-Role', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'users'],
-                ['label' => 'Kelas & Rombel', 'route' => 'admin.kelas.index', 'active' => 'admin.kelas.*', 'icon' => 'building'],
-                ['label' => 'Data Siswa & Dapodik', 'route' => 'admin.siswa.index', 'active' => 'admin.siswa.*', 'icon' => 'identification'],
                 ['label' => 'Mata Pelajaran', 'route' => 'admin.mapel.index', 'active' => 'admin.mapel.*', 'icon' => 'book'],
+                ['label' => 'Kelas & Rombel', 'route' => 'admin.kelas.index', 'active' => 'admin.kelas.*', 'icon' => 'building'],
+                ['label' => 'Data Siswa', 'route' => 'admin.siswa.index', 'active' => 'admin.siswa.*', 'icon' => 'identification'],
+                ['label' => 'Anggota Kelas', 'route' => 'admin.anggota-kelas.index', 'active' => 'admin.anggota-kelas.*', 'icon' => 'users'],
                 ['label' => 'Penugasan Pengampu', 'route' => 'admin.pengampu.index', 'active' => 'admin.pengampu.*', 'icon' => 'clipboard'],
+            ],
+        ];
+
+        $grupNavigasi[] = [
+            'group' => 'Aturan Kedisiplinan',
+            'items' => [
+                ['label' => 'Pasal Tata Tertib', 'route' => 'admin.jenis-pelanggaran.index', 'active' => 'admin.jenis-pelanggaran.*', 'icon' => 'scale'],
+                ['label' => 'Aturan SP & Sanksi Poin', 'route' => 'admin.aturan-sanksi.index', 'active' => 'admin.aturan-sanksi.*', 'icon' => 'shield'],
             ],
         ];
     }
 
     if ($punyaPeran('guru_mapel')) {
         $grupNavigasi[] = [
-            'group' => 'Pengajaran / Guru Mapel',
+            'group' => 'Pengajaran',
             'items' => [
                 ['label' => 'Absensi Kelas Ampu', 'route' => 'guru-mapel.absensi.index', 'active' => 'guru-mapel.absensi.*', 'icon' => 'clipboard'],
                 ['label' => 'Rekap Kehadiran', 'route' => 'guru-mapel.rekap.index', 'active' => 'guru-mapel.rekap.index', 'icon' => 'table'],
@@ -130,33 +139,24 @@
 
     if ($punyaPeran('bk')) {
         $grupNavigasi[] = [
-            'group' => 'Absensi & SP Jalur Alfa',
+            'group' => 'Kehadiran Sekolah',
             'items' => [
-                ['label' => 'Monitoring Kehadiran', 'route' => 'bk.monitoring.index', 'active' => ['bk.monitoring.*', 'wali-kelas.monitoring.*'], 'icon' => 'table'],
-                ['label' => 'Saldo Awal Pindahan', 'route' => 'bk.saldo-awal.index', 'active' => ['bk.saldo-awal.*', 'wali-kelas.saldo-awal.*'], 'icon' => 'users'],
-                ['label' => 'Daftar Perlu SP Alfa', 'route' => 'bk.perlu-sp.index', 'active' => ['bk.perlu-sp.*', 'wali-kelas.perlu-sp.*'], 'icon' => 'shield', 'badge' => $badgePerluSpAlfa, 'badge_tone' => 'merah'],
+                ['label' => 'Monitoring Kehadiran', 'route' => 'bk.monitoring.index', 'active' => ['bk.monitoring.*', 'wali-kelas.monitoring.*'], 'icon' => 'eye'],
+                ['label' => 'Saldo Awal Pindahan', 'route' => 'bk.saldo-awal.index', 'active' => ['bk.saldo-awal.*', 'wali-kelas.saldo-awal.*'], 'icon' => 'user-plus'],
+                ['label' => 'Daftar Perlu SP Alfa', 'route' => 'bk.perlu-sp.index', 'active' => ['bk.perlu-sp.*', 'wali-kelas.perlu-sp.*'], 'icon' => 'exclamation'],
             ],
         ];
     }
 
-    if ($punyaPeran('wali_kelas')) {
-        $itemPerwalian = [];
-
-        if (! $punyaPeran('bk')) {
-            $itemPerwalian[] = ['label' => 'Monitoring Kehadiran', 'route' => 'wali-kelas.monitoring.index', 'active' => ['wali-kelas.monitoring.*', 'bk.monitoring.*'], 'icon' => 'building'];
-            $itemPerwalian[] = ['label' => 'Saldo Awal Pindahan', 'route' => 'wali-kelas.saldo-awal.index', 'active' => ['wali-kelas.saldo-awal.*', 'bk.saldo-awal.*'], 'icon' => 'users'];
-            $itemPerwalian[] = ['label' => 'Daftar Perlu SP Alfa', 'route' => 'wali-kelas.perlu-sp.index', 'active' => ['wali-kelas.perlu-sp.*', 'bk.perlu-sp.*'], 'icon' => 'shield', 'badge' => $badgePerluSpAlfa, 'badge_tone' => 'merah'];
-        }
-
-        // $itemPerwalian[] = ['label' => 'Verifikasi Absensi Susulan', 'route' => 'wali-kelas.verifikasi.index', 'active' => 'wali-kelas.verifikasi.*', 'icon' => 'check'];
-        // $itemPerwalian[] = ['label' => 'Rekap Bulanan e-Rapor', 'route' => 'wali-kelas.rekap.index', 'active' => 'wali-kelas.rekap.*', 'icon' => 'table'];
-
-        if (! empty($itemPerwalian)) {
-            $grupNavigasi[] = [
-                'group' => 'Perwalian / Wali Kelas',
-                'items' => $itemPerwalian,
-            ];
-        }
+    if ($punyaPeran('wali_kelas') && ! $punyaPeran('bk')) {
+        $grupNavigasi[] = [
+            'group' => 'Perwalian',
+            'items' => [
+                ['label' => 'Monitoring Kehadiran', 'route' => 'wali-kelas.monitoring.index', 'active' => ['wali-kelas.monitoring.*', 'bk.monitoring.*'], 'icon' => 'eye'],
+                ['label' => 'Saldo Awal Pindahan', 'route' => 'wali-kelas.saldo-awal.index', 'active' => ['wali-kelas.saldo-awal.*', 'bk.saldo-awal.*'], 'icon' => 'user-plus'],
+                ['label' => 'Daftar Perlu SP Alfa', 'route' => 'wali-kelas.perlu-sp.index', 'active' => ['wali-kelas.perlu-sp.*', 'bk.perlu-sp.*'], 'icon' => 'exclamation'],
+            ],
+        ];
     }
 
     if ($punyaPeran('kepala_sekolah')) {
@@ -164,115 +164,103 @@
             'group' => 'Evaluasi & Pengawasan',
             'items' => [
                 ['label' => 'Kepatuhan Input Absensi', 'route' => 'kepala-sekolah.kepatuhan.index', 'active' => 'kepala-sekolah.kepatuhan.*', 'icon' => 'check'],
-                ['label' => 'Persetujuan SP Lanjut', 'route' => 'kepala-sekolah.persetujuan-sp.index', 'active' => 'kepala-sekolah.persetujuan-sp.*', 'icon' => 'shield', 'badge' => (int) ($sidebarRingkasan['sp']['menunggu_kepsek'] ?? 0), 'badge_tone' => 'merah'],
+                ['label' => 'Daftar SP Terbit', 'route' => 'kepala-sekolah.daftar-sp.index', 'active' => 'kepala-sekolah.daftar-sp.*', 'icon' => 'document'],
             ],
         ];
     }
 
-    // Modul Bersama Lintas Peran (ditampilkan satu kali mengarah ke izin tertinggi pengguna)
-    $itemModulBersama = [];
-
-    if ($punyaSalahSatuPeran(['admin', 'bk', 'wali_kelas', 'guru_mapel'])) {
-        $ruteKasus = match (true) {
-            $punyaPeran('admin') => 'admin.kasus.index',
-            $punyaPeran('bk') => 'bk.kasus.index',
-            $punyaPeran('wali_kelas') => 'wali-kelas.kasus.index',
-            default => 'guru-mapel.kasus.index',
-        };
-        $labelKasus = $punyaSalahSatuPeran(['admin', 'bk', 'wali_kelas'])
-            ? 'Kasus & Tindak Lanjut'
-            : 'Kasus & Lapor Pelanggaran';
-
-        $itemModulBersama[] = [
-            'label' => $labelKasus,
-            'route' => $ruteKasus,
-            'active' => ['admin.kasus.*', 'bk.kasus.*', 'wali-kelas.kasus.*', 'guru-mapel.kasus.*'],
-            'icon' => 'flag',
-            'badge' => $badgeKasusAktif,
-            'badge_tone' => 'merah',
-        ];
-    }
-
-    if ($punyaSalahSatuPeran(['admin', 'bk', 'wali_kelas'])) {
-        $ruteMonitoringPoin = match (true) {
-            $punyaPeran('admin') => 'admin.monitoring-poin.index',
-            $punyaPeran('bk') => 'bk.monitoring-poin.index',
-            default => 'wali-kelas.monitoring-poin.index',
-        };
-
-        $itemModulBersama[] = [
-            'label' => 'Monitoring Poin & Sanksi',
-            'route' => $ruteMonitoringPoin,
-            'active' => ['admin.monitoring-poin.*', 'bk.monitoring-poin.*', 'wali-kelas.monitoring-poin.*'],
-            'icon' => 'scale',
-            'badge' => $badgePerluSpPoin,
-            'badge_tone' => 'merah',
-        ];
-    }
-
+    // Kedisiplinan & Surat (BK / Wali Kelas) atau Pelanggaran Siswa (Guru Mapel murni tanpa badge merah)
     if ($punyaSalahSatuPeran(['bk', 'wali_kelas'])) {
         $prefixSurat = $punyaPeran('bk') ? 'bk' : 'wali-kelas';
 
-        $itemModulBersama[] = [
-            'label' => 'Surat Peringatan (SP)',
-            'route' => $prefixSurat.'.surat-peringatan.index',
-            'active' => ['bk.surat-peringatan.*', 'wali-kelas.surat-peringatan.*'],
-            'icon' => 'document',
-            'badge' => $badgeTotalAntreanSp,
-            'badge_tone' => 'merah',
+        $grupNavigasi[] = [
+            'group' => 'Kedisiplinan & Surat',
+            'items' => [
+                [
+                    'label' => 'Kasus & Tindak Lanjut',
+                    'route' => $prefixSurat.'.kasus.index',
+                    'active' => ['bk.kasus.*', 'wali-kelas.kasus.*', 'guru-mapel.kasus.*'],
+                    'icon' => 'flag',
+                    'badge' => $badgeKasusAktif,
+                    'badge_tone' => 'merah',
+                ],
+                [
+                    'label' => 'Monitoring Poin & Sanksi',
+                    'route' => $prefixSurat.'.monitoring-poin.index',
+                    'active' => ['bk.monitoring-poin.*', 'wali-kelas.monitoring-poin.*'],
+                    'icon' => 'chart',
+                ],
+                [
+                    'label' => 'Surat Peringatan (SP)',
+                    'route' => $prefixSurat.'.surat-peringatan.index',
+                    'active' => ['bk.surat-peringatan.*', 'wali-kelas.surat-peringatan.*'],
+                    'icon' => 'document',
+                    'badge' => $badgeTotalAntreanSp,
+                    'badge_tone' => 'merah',
+                ],
+                [
+                    'label' => 'Surat Panggilan Ortu',
+                    'route' => $prefixSurat.'.surat-panggilan.index',
+                    'active' => ['bk.surat-panggilan.*', 'wali-kelas.surat-panggilan.*'],
+                    'icon' => 'envelope',
+                    'badge' => $badgePanggilanAktif,
+                    'badge_tone' => 'oranye',
+                ],
+            ],
         ];
-
-        $itemModulBersama[] = [
-            'label' => 'Surat Panggilan Ortu',
-            'route' => $prefixSurat.'.surat-panggilan.index',
-            'active' => ['bk.surat-panggilan.*', 'wali-kelas.surat-panggilan.*'],
-            'icon' => 'users',
-            'badge' => $badgePanggilanAktif,
-            'badge_tone' => 'oranye',
+    } elseif ($punyaPeran('guru_mapel')) {
+        $grupNavigasi[] = [
+            'group' => 'Pelanggaran Siswa',
+            'items' => [
+                [
+                    'label' => 'Kasus & Lapor Pelanggaran',
+                    'route' => 'guru-mapel.kasus.index',
+                    'active' => 'guru-mapel.kasus.*',
+                    'icon' => 'flag',
+                ],
+            ],
         ];
     }
 
-    if ($punyaSalahSatuPeran(['admin', 'kepala_sekolah', 'bk', 'wali_kelas'])) {
+    // Pelaporan (BK / Wali Kelas / Kepala Sekolah) & Audit Log Kepala Sekolah (bila bukan Admin)
+    if ($punyaSalahSatuPeran(['kepala_sekolah', 'bk', 'wali_kelas'])) {
         $ruteLaporan = match (true) {
-            $punyaPeran('admin') => 'admin.laporan.index',
             $punyaPeran('kepala_sekolah') => 'kepala-sekolah.laporan.index',
             $punyaPeran('bk') => 'bk.laporan.index',
             default => 'wali-kelas.laporan.index',
         };
 
-        $itemModulBersama[] = [
-            'label' => 'Laporan & Export',
-            'route' => $ruteLaporan,
-            'active' => ['admin.laporan.*', 'kepala-sekolah.laporan.*', 'bk.laporan.*', 'wali-kelas.laporan.*'],
-            'icon' => 'document',
+        $itemPelaporan = [
+            [
+                'label' => 'Laporan & Export',
+                'route' => $ruteLaporan,
+                'active' => ['kepala-sekolah.laporan.*', 'bk.laporan.*', 'wali-kelas.laporan.*'],
+                'icon' => 'printer',
+            ],
         ];
-    }
 
-    if ($punyaSalahSatuPeran(['admin'])) {
-        $ruteLog = 'admin.log-aktivitas.index';
+        if ($punyaPeran('kepala_sekolah') && ! $punyaPeran('admin')) {
+            $itemPelaporan[] = [
+                'label' => 'Log Aktivitas Sistem',
+                'route' => 'kepala-sekolah.log-aktivitas.index',
+                'active' => ['kepala-sekolah.log-aktivitas.*', 'admin.log-aktivitas.*'],
+                'icon' => 'clock',
+            ];
+        }
 
-        $itemModulBersama[] = [
-            'label' => 'Log Aktivitas Sistem',
-            'route' => $ruteLog,
-            'active' => ['admin.log-aktivitas.*', 'kepala-sekolah.log-aktivitas.*'],
-            'icon' => 'clipboard',
-        ];
-    }
-
-    if ($itemModulBersama !== []) {
         $grupNavigasi[] = [
-            'group' => 'Kedisiplinan & Pelaporan',
-            'items' => $itemModulBersama,
+            'group' => $punyaPeran('kepala_sekolah') ? 'Laporan & Audit' : 'Pelaporan',
+            'items' => $itemPelaporan,
         ];
     }
 
     if ($punyaPeran('admin')) {
         $grupNavigasi[] = [
-            'group' => 'Tata Tertib & Pengaturan',
+            'group' => 'Sistem & Keamanan',
             'items' => [
-                ['label' => '31 Pasal Pelanggaran', 'route' => 'admin.jenis-pelanggaran.index', 'active' => 'admin.jenis-pelanggaran.*', 'icon' => 'scale'],
-                ['label' => 'Aturan SP & Sanksi Poin', 'route' => 'admin.aturan-sanksi.index', 'active' => 'admin.aturan-sanksi.*', 'icon' => 'shield'],
+                ['label' => 'Akun & Multi-Role', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'key'],
                 ['label' => 'Pengaturan Sekolah', 'route' => 'admin.pengaturan.index', 'active' => 'admin.pengaturan.*', 'icon' => 'cog'],
+                ['label' => 'Log Aktivitas Sistem', 'route' => 'admin.log-aktivitas.index', 'active' => ['admin.log-aktivitas.*', 'kepala-sekolah.log-aktivitas.*'], 'icon' => 'clock'],
             ],
         ];
     }
@@ -372,7 +360,7 @@
         {{-- Pengaturan Akun Pribadi --}}
         <div>
             <p class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-emerald-200/70 uppercase">
-                Akun Pengguna
+                Akun
             </p>
             <ul class="space-y-1">
                 @php

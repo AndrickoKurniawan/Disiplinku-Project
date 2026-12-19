@@ -183,7 +183,7 @@ class RekapAbsensiController extends Controller
 
         // Judul & Identitas
         $namaSekolah = strtoupper((string) ($pengaturan->nama_sekolah ?: 'SMP NEGERI 2 SUNGAI APIT'));
-        $namaGuru = $guru?->nama_guru ?: ($request->user()?->nama_lengkap ?? '-');
+        $namaGuru = $guru?->nama_lengkap ?: ($request->user()?->nama_lengkap ?? '-');
         $labelSemester = $pengampu->semester
             ? ucfirst($pengampu->semester->semester).' • T.A. '.$pengampu->semester->tahun_ajaran
             : '-';

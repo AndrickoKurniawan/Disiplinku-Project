@@ -64,10 +64,18 @@ class GuruController extends Controller
         DB::transaction(function () use ($guru, $data): void {
             $guru->update($data);
 
-            if ($guru->user !== null && $guru->user->nama_lengkap !== $guru->nama_lengkap) {
-                $guru->user->update([
-                    'nama_lengkap' => $guru->nama_lengkap,
-                ]);
+            $user = $guru->user;
+            if ($user !== null) {
+                $perubahanAkun = [];
+                if ($user->nama_lengkap !== $guru->nama_lengkap) {
+                    $perubahanAkun['nama_lengkap'] = $guru->nama_lengkap;
+                }
+                if ($guru->wasChanged('email') && $user->email !== $guru->email) {
+                    $perubahanAkun['email'] = $guru->email;
+                }
+                if ($perubahanAkun !== []) {
+                    $user->update($perubahanAkun);
+                }
             }
         });
 
@@ -96,7 +104,12 @@ class GuruController extends Controller
             'nuptk' => ['nullable', 'string', 'max:30', Rule::unique('guru', 'nuptk')->ignore($guru?->getKey())],
             'jenis_kelamin' => ['nullable', Rule::in(['L', 'P'])],
             'no_hp' => ['nullable', 'string', 'max:25'],
-            'email' => ['nullable', 'email', 'max:120'],
+            'email' => array_filter([
+                'nullable',
+                'email',
+                'max:120',
+                $guru?->user !== null ? Rule::unique('users', 'email')->ignore($guru->user->getKey()) : null,
+            ]),
             'jabatan' => ['nullable', 'string', 'max:100'],
         ]);
 

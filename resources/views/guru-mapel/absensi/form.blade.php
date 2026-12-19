@@ -67,7 +67,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
                 <div>
                     <h2 class="text-sm font-bold text-slate-800">Daftar Hadir Siswa ({{ $daftarSiswa->count() }} Siswa)</h2>
-                    <p class="text-xs text-slate-500">Keterangan: <strong>H</strong> = Hadir, <strong>S</strong> = Sakit, <strong>I</strong> = Izin, <strong>A</strong> = Alfa, <strong>T</strong> = Terlambat</p>
+                    <p class="text-xs text-slate-500">Keterangan: <strong>H</strong> = Hadir, <strong>S</strong> = Sakit, <strong>I</strong> = Izin, <strong>A</strong> = Alfa</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <span class="rounded-md bg-emerald-50 px-2.5 py-1 font-semibold text-zamrud">H: <span id="hitung-H">0</span></span>
@@ -106,7 +106,7 @@
                                 <td class="px-4 py-2.5">
                                     <input type="hidden" name="absensi[{{ $siswa->id }}][status]" value="{{ $statusAwal }}" class="absensi-status-input">
                                     <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group">
-                                        @foreach (['H', 'S', 'I', 'A', 'T'] as $opsiStatus)
+                                        @foreach (['H', 'S', 'I', 'A'] as $opsiStatus)
                                             <button
                                                 type="button"
                                                 data-status-btn="{{ $opsiStatus }}"

@@ -44,14 +44,6 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 
     Route::get('/lupa-sandi', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
-    Route::post('/lupa-sandi', [PasswordResetController::class, 'sendResetLink'])
-        ->middleware('throttle:5,1')
-        ->name('password.email');
-
-    Route::get('/reset-sandi/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-sandi', [PasswordResetController::class, 'resetPassword'])
-        ->middleware('throttle:10,1')
-        ->name('password.update');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -117,23 +109,7 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
             Route::get('pengaturan', [PengaturanSekolahController::class, 'index'])->name('pengaturan.index');
             Route::put('pengaturan', [PengaturanSekolahController::class, 'update'])->name('pengaturan.update');
 
-            // Kasus pelanggaran & monitoring poin tahunan
-            Route::get('kasus', [KasusController::class, 'index'])->name('kasus.index');
-            Route::get('kasus/buat', [KasusController::class, 'create'])->name('kasus.create');
-            Route::post('kasus', [KasusController::class, 'store'])->name('kasus.store');
-            Route::get('kasus/{kasus}', [KasusController::class, 'show'])->name('kasus.show');
-            Route::post('kasus/{kasus}/tindak-lanjut', [KasusController::class, 'storeTindakLanjut'])->name('kasus.tindak-lanjut.store');
-            Route::patch('kasus/{kasus}/status', [KasusController::class, 'updateStatus'])->name('kasus.status.update');
-            Route::post('kasus/{kasus}/lampiran', [KasusController::class, 'storeLampiran'])->name('kasus.lampiran.store');
-            Route::get('kasus/{kasus}/lampiran/{lampiran}/preview', [KasusController::class, 'previewLampiran'])->name('kasus.lampiran.preview');
-            Route::get('kasus/{kasus}/lampiran/{lampiran}/download', [KasusController::class, 'downloadLampiran'])->name('kasus.lampiran.download');
-            Route::delete('kasus/{kasus}/lampiran/{lampiran}', [KasusController::class, 'destroyLampiran'])->name('kasus.lampiran.destroy');
-            Route::get('monitoring-poin', [MonitoringPoinController::class, 'index'])->name('monitoring-poin.index');
-
-            // Laporan & Export serta Audit Log Aktivitas
-            Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
-            Route::get('laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
-            Route::get('laporan/pdf', [LaporanController::class, 'cetakPdf'])->name('laporan.pdf');
+            // Audit Log Aktivitas
             Route::get('log-aktivitas', [LogAktivitasController::class, 'index'])->name('log-aktivitas.index');
         });
 
@@ -266,8 +242,7 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
         ->group(function (): void {
             Route::get('/dashboard', [DashboardController::class, 'kepalaSekolah'])->name('dashboard');
             Route::get('/kepatuhan', [KepalaSekolahController::class, 'kepatuhan'])->name('kepatuhan.index');
-            Route::get('/persetujuan-sp', [KepalaSekolahController::class, 'persetujuanSp'])->name('persetujuan-sp.index');
-            Route::patch('/persetujuan-sp/{suratPeringatan}', [KepalaSekolahController::class, 'simpanPersetujuanSp'])->name('persetujuan-sp.approve');
+            Route::get('/daftar-sp', [KepalaSekolahController::class, 'daftarSp'])->name('daftar-sp.index');
 
             Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
             Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');

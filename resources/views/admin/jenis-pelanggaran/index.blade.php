@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '31 Pasal Pelanggaran')
+@section('title', 'Pasal Tata Tertib')
 @section('page_title', 'Jenis Pelanggaran (Tata Tertib)')
 
 @section('breadcrumb')
@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <x-admin.header judul="Pasal Tata Tertib (P01–P31)" :subjudul="$totalAktif.' dari '.$totalSemua.' pasal berstatus aktif. Pasal nonaktif tidak muncul pada form pencatatan kasus.'">
+    <x-admin.header judul="Pasal Tata Tertib" :subjudul="$totalAktif.' dari '.$totalSemua.' pasal berstatus aktif. Pasal nonaktif tidak muncul pada form pencatatan kasus.'">
         <x-admin.button :href="route('admin.jenis-pelanggaran.create')" variant="emas">+ Tambah Pasal</x-admin.button>
     </x-admin.header>
 

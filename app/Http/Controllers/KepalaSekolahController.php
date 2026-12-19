@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Guru;
 use App\Models\Kelas;
-use App\Models\LogAktivitas;
 use App\Models\Pengampu;
 use App\Models\Semester;
 use App\Models\SuratPeringatan;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -67,9 +65,9 @@ class KepalaSekolahController extends Controller
     }
 
     /**
-     * Pemantauan dan persetujuan akhir Surat Peringatan (SP 2 / SP 3 / Musyawarah).
+     * Daftar Surat Peringatan (SP 1, SP 2, SP 3) terbit untuk pemantauan Kepala Sekolah (read-only).
      */
-    public function persetujuanSp(Request $request): View
+    public function daftarSp(Request $request): View
     {
         $daftarTahunAjaran = Semester::query()
             ->select('tahun_ajaran')
@@ -89,65 +87,20 @@ class KepalaSekolahController extends Controller
         }
 
         $daftarSp = SuratPeringatan::query()
-            ->with(['siswa', 'kelas', 'mapel', 'aturanSanksiPoin', 'pembuat', 'penyetuju'])
+            ->with(['siswa', 'kelas', 'mapel', 'aturanSanksiPoin', 'pembuat'])
             ->when($tahunAjaran !== '', fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
-            ->when(
-                $tingkatSp > 0,
-                fn ($q) => $q->where('tingkat_sp', $tingkatSp),
-                fn ($q) => $q->whereIn('tingkat_sp', [2, 3]),
-            )
+            ->when($tingkatSp > 0, fn ($q) => $q->where('tingkat_sp', $tingkatSp))
             ->where('status', '<>', 'dibatalkan')
             ->orderByDesc('tanggal_terbit')
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();
 
-        return view('kepala-sekolah.persetujuan-sp', [
+        return view('kepala-sekolah.daftar-sp', [
             'daftarTahunAjaran' => $daftarTahunAjaran,
             'tahunAjaran' => $tahunAjaran,
             'tingkatSp' => $tingkatSp,
             'daftarSp' => $daftarSp,
         ]);
-    }
-
-    /**
-     * Simpan pengesahan dan catatan Kepala Sekolah pada dokumen Surat Peringatan tingkat lanjut.
-     */
-    public function simpanPersetujuanSp(Request $request, SuratPeringatan $suratPeringatan): RedirectResponse
-    {
-        if ((int) $suratPeringatan->tingkat_sp < 2) {
-            return back()->with('error', 'SP 1 ditangani oleh Wali Kelas / Guru BK dan tidak memerlukan pengesahan Kepala Sekolah.');
-        }
-
-        $tervalidasi = $request->validate([
-            'catatan_kepsek' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        $statusBaru = $suratPeringatan->status === 'menunggu_kepsek'
-            ? 'diterbitkan'
-            : $suratPeringatan->status;
-
-        $suratPeringatan->update([
-            'status' => $statusBaru,
-            'disetujui_oleh' => $request->user()->id,
-            'disetujui_pada' => now(),
-            'catatan_kepsek' => $tervalidasi['catatan_kepsek'] ?? null,
-        ]);
-
-        LogAktivitas::catat(
-            aksi: 'sah_sp_kepsek',
-            modul: 'surat_peringatan',
-            deskripsi: "Kepala Sekolah mengesahkan SP {$suratPeringatan->nomor_surat} beserta catatan pembinaan eksekutif.",
-            tabelReferensi: 'surat_peringatan',
-            referensiId: $suratPeringatan->id,
-            dataBaru: [
-                'status' => $statusBaru,
-                'disetujui_oleh' => $request->user()->id,
-                'catatan_kepsek' => $tervalidasi['catatan_kepsek'] ?? null,
-            ],
-            request: $request,
-        );
-
-        return back()->with('success', "Pengesahan Kepala Sekolah pada SP {$suratPeringatan->nomor_surat} berhasil disimpan.");
     }
 }

@@ -52,13 +52,13 @@ class MasterAkademikSeeder extends Seeder
         );
 
         $guruKepsek = Guru::updateOrCreate(
-            ['nip' => '197405121999031004'],
+            ['nip' => '19741024 200312 2 006'],
             [
                 'nuptk' => '5844752654200012',
-                'nama_lengkap' => 'H. Syafrizal, S.Pd., M.M.',
-                'jenis_kelamin' => 'L',
+                'nama_lengkap' => 'Dewi Mastura, M.Pd.',
+                'jenis_kelamin' => 'P',
                 'no_hp' => '081276001101',
-                'email' => 'syafrizal@smpn2sungaiapit.sch.id',
+                'email' => 'dewimastura@smpn2sungaiapit.sch.id',
                 'jabatan' => 'Kepala Sekolah',
                 'aktif' => true,
             ]

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Reset Kata Sandi — {{ config('app.name', 'Disiplinku') }}</title>
+    <title>Lupa Kata Sandi &mdash; {{ config('app.name', 'Disiplinku') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,43 +22,24 @@
             Kembali ke Login
         </a>
 
-        <h1 class="mt-5 text-2xl font-extrabold tracking-tight text-disiplin-teks">Reset Kata Sandi</h1>
+        <h1 class="mt-5 text-2xl font-extrabold tracking-tight text-disiplin-teks">Lupa Kata Sandi</h1>
         <p class="mt-2 text-sm leading-relaxed text-disiplin-subteks">
-            Silakan masukkan alamat email Google yang terdaftar pada akun Anda. Kami akan mengirimkan tautan konfirmasi untuk mengatur ulang kata sandi.
+            Untuk menjaga keamanan akun sekolah, pengaturan ulang kata sandi dilakukan secara manual oleh Administrator Disiplinku.
         </p>
 
-        @if (session('status'))
-            <div class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
-                {{ session('status') }}
-            </div>
-        @endif
+        <div class="mt-6 rounded-xl border border-zamrud/25 bg-status-info-bg px-4 py-4 text-sm text-status-info-teks">
+            <p class="font-bold">Langkah Reset Kata Sandi:</p>
+            <ol class="mt-2 list-decimal space-y-1.5 pl-5 leading-relaxed">
+                <li>Hubungi <strong>Administrator Sistem / Tata Usaha</strong> dengan menyebutkan nama lengkap dan username akun Anda.</li>
+                <li>Administrator akan memberikan <strong>kata sandi sementara</strong>.</li>
+                <li>Masuk menggunakan kata sandi sementara tersebut, lalu segera buat kata sandi pribadi baru pada halaman pembaruan wajib.</li>
+            </ol>
+        </div>
 
-        <form method="POST" action="{{ route('password.email') }}" autocomplete="off" class="mt-6 space-y-5">
-            @csrf
-
-            <div>
-                <label for="email" class="block text-sm font-semibold text-disiplin-teks">
-                    Email Pengguna
-                </label>
-                <input id="email"
-                       name="email"
-                       type="email"
-                       value="{{ old('email') }}"
-                       placeholder="nama@gmail.com"
-                       required
-                       autofocus
-                       autocomplete="off"
-                       class="mt-2 block w-full rounded-xl border border-disiplin-garis bg-white px-4 py-3 text-sm text-disiplin-teks placeholder-disiplin-subteks/65 transition focus:border-disiplin-aksi focus:ring-2 focus:ring-disiplin-aksi/20 focus:outline-none">
-                @error('email')
-                    <p class="mt-1.5 text-xs font-medium text-status-bahaya-teks">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <button type="submit"
-                    class="w-full cursor-pointer rounded-xl bg-disiplin-aksi px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-disiplin-biru focus:ring-2 focus:ring-disiplin-aksi/30 focus:outline-none">
-                Kirim
-            </button>
-        </form>
+        <a href="{{ route('login') }}"
+           class="mt-6 flex w-full items-center justify-center rounded-xl bg-disiplin-aksi px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-disiplin-biru focus:ring-2 focus:ring-disiplin-aksi/30 focus:outline-none">
+            Kembali ke Halaman Login
+        </a>
     </main>
 </body>
 </html>

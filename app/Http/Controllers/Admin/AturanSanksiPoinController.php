@@ -78,7 +78,7 @@ class AturanSanksiPoinController extends Controller
             'batas_poin.unique' => 'Batas poin tersebut sudah digunakan jenjang lain.',
         ]);
 
-        foreach (['perlu_panggilan_ortu', 'perlu_perjanjian', 'perlu_materai', 'perlu_persetujuan_kepsek', 'aktif'] as $kolom) {
+        foreach (['perlu_panggilan_ortu', 'perlu_perjanjian', 'perlu_materai', 'aktif'] as $kolom) {
             $data[$kolom] = $request->boolean($kolom);
         }
 

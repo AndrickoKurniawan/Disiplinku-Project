@@ -526,10 +526,8 @@ class KasusController extends Controller
         $user = $request->user();
 
         $prefixRute = match (true) {
-            $request->routeIs('admin.*') && $user->hasRole('admin') => 'admin',
             $request->routeIs('bk.*') && $user->hasRole('bk') => 'bk',
             $request->routeIs('wali-kelas.*') && $user->hasRole('wali_kelas') => 'wali-kelas',
-            $user->hasRole('admin') => 'admin',
             $user->hasRole('bk') => 'bk',
             $user->hasRole('wali_kelas') => 'wali-kelas',
             default => 'guru-mapel',
@@ -538,7 +536,7 @@ class KasusController extends Controller
         $bisaTindakLanjut = $user->hasAnyRole(['bk', 'wali_kelas']);
         $bisaCatatKasus = $user->hasAnyRole(['bk', 'wali_kelas', 'guru_mapel']);
         $bisaKelolaLampiran = $bisaTindakLanjut || $bisaCatatKasus;
-        $bisaMonitoringPoin = $user->hasAnyRole(['admin', 'bk', 'wali_kelas']);
+        $bisaMonitoringPoin = $user->hasAnyRole(['bk', 'wali_kelas']);
         $isReadOnly = ! $bisaTindakLanjut && ! $bisaCatatKasus;
 
         return [
@@ -563,7 +561,7 @@ class KasusController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        if ($user->hasAnyRole(['admin', 'bk'])) {
+        if ($user->hasRole('bk')) {
             return;
         }
 
@@ -597,7 +595,7 @@ class KasusController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        if ($user->hasAnyRole(['admin', 'bk'])) {
+        if ($user->hasRole('bk')) {
             return;
         }
 

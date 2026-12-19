@@ -30,7 +30,6 @@
                 <th class="text-center">S</th>
                 <th class="text-center">I</th>
                 <th class="text-center">A</th>
-                <th class="text-center">T</th>
                 <th class="text-right">Aksi</th>
             </tr>
         </thead>
@@ -50,9 +49,6 @@
                     <td class="text-center">
                         <span class="inline-flex min-w-6 justify-center rounded bg-red-50 px-1.5 py-0.5 text-xs font-semibold text-red-700">{{ $pertemuan->total_alfa }}</span>
                     </td>
-                    <td class="text-center">
-                        <span class="inline-flex min-w-6 justify-center rounded bg-purple-50 px-1.5 py-0.5 text-xs font-semibold text-purple-700">{{ $pertemuan->total_terlambat }}</span>
-                    </td>
                     <td>
                         <div class="flex items-center justify-end gap-1.5">
                             <x-admin.button :href="route('guru-mapel.absensi.edit', [$pengampu, $pertemuan])" variant="secondary" size="sm">Edit Absensi</x-admin.button>
@@ -62,7 +58,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="py-10 text-center text-slate-500">
+                    <td colspan="8" class="py-10 text-center text-slate-500">
                         Belum ada pertemuan yang dicatat. Klik <strong>+ Input Pertemuan Baru</strong> untuk memulai absensi.
                     </td>
                 </tr>

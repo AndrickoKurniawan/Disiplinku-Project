@@ -8,6 +8,7 @@ use App\Models\LogAktivitas;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProfilController extends Controller
@@ -48,18 +49,20 @@ class ProfilController extends Controller
             ? trim((string) $validated['no_hp'])
             : null;
 
-        $user->update([
-            'nama_lengkap' => $namaLengkap,
-            'email' => $email,
-        ]);
-
-        if ($user->guru !== null) {
-            $user->guru->update([
+        DB::transaction(function () use ($user, $namaLengkap, $email, $noHp): void {
+            $user->update([
                 'nama_lengkap' => $namaLengkap,
                 'email' => $email,
-                'no_hp' => $noHp,
             ]);
-        }
+
+            if ($user->guru !== null) {
+                $user->guru->update([
+                    'nama_lengkap' => $namaLengkap,
+                    'email' => $email,
+                    'no_hp' => $noHp,
+                ]);
+            }
+        });
 
         $dataBaru = [
             'nama_lengkap' => $namaLengkap,
