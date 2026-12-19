@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Akun & Multi-Role')
-@section('page_title', 'Akun & Multi-Role')
+@section('title', 'Akun & Peran Pengguna')
+@section('page_title', 'Akun & Peran Pengguna')
 
 @section('breadcrumb')
     <a href="{{ route('admin.dashboard') }}" class="hover:text-zamrud">Admin</a>
@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <x-admin.header judul="Akun Pengguna" subjudul="Sistem tertutup: seluruh akun dibuat dan dikelola oleh Administrator.">
+    <x-admin.header judul="Akun Pengguna" subjudul="Seluruh akun pengguna dibuat dan dikelola langsung oleh Administrator demi keamanan data sekolah.">
         <x-admin.button :href="route('admin.users.create')" variant="emas">+ Tambah Akun</x-admin.button>
     </x-admin.header>
 

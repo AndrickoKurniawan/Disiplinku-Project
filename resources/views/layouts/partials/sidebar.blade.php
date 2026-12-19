@@ -239,7 +239,7 @@
 
         if ($punyaPeran('kepala_sekolah') && ! $punyaPeran('admin')) {
             $itemPelaporan[] = [
-                'label' => 'Log Aktivitas Sistem',
+                'label' => 'Riwayat Aktivitas',
                 'route' => 'kepala-sekolah.log-aktivitas.index',
                 'active' => ['kepala-sekolah.log-aktivitas.*', 'admin.log-aktivitas.*'],
                 'icon' => 'clock',
@@ -256,9 +256,9 @@
         $grupNavigasi[] = [
             'group' => 'Sistem & Keamanan',
             'items' => [
-                ['label' => 'Akun & Multi-Role', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'key'],
+                ['label' => 'Akun & Peran Pengguna', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'key'],
                 ['label' => 'Pengaturan Sekolah', 'route' => 'admin.pengaturan.index', 'active' => 'admin.pengaturan.*', 'icon' => 'cog'],
-                ['label' => 'Log Aktivitas Sistem', 'route' => 'admin.log-aktivitas.index', 'active' => ['admin.log-aktivitas.*', 'kepala-sekolah.log-aktivitas.*'], 'icon' => 'clock'],
+                ['label' => 'Riwayat Aktivitas', 'route' => 'admin.log-aktivitas.index', 'active' => ['admin.log-aktivitas.*', 'kepala-sekolah.log-aktivitas.*'], 'icon' => 'clock'],
             ],
         ];
     }

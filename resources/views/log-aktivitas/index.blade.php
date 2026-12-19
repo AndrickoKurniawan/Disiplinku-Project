@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Riwayat Log Aktivitas Sistem')
-@section('page_title', 'Audit Trail & Riwayat Log Aktivitas')
+@section('title', 'Riwayat Aktivitas Sistem')
+@section('page_title', 'Riwayat Aktivitas Sistem')
 
 @section('breadcrumb')
     <a href="{{ route($prefixRute.'.dashboard') }}" class="hover:text-zamrud">{{ $labelPeran }}</a>
     <span>/</span>
-    <span class="font-medium text-zamrud">Log Aktivitas Sistem</span>
+    <span class="font-medium text-zamrud">Riwayat Aktivitas</span>
 @endsection
 
 @section('content')
     <x-admin.header
-        judul="Riwayat Log Aktivitas Sistem (Audit Trail)"
-        subjudul="Rekam jejak autentikasi, pembaruan data akademik, verifikasi absensi, penerbitan surat, dan ekspor laporan tanpa pelacakan status online.">
+        judul="Riwayat Aktivitas Sistem"
+        subjudul="Catatan aktivitas pengguna di sistem, mulai dari masuk akun, perubahan data akademik, pengisian absensi, hingga penerbitan surat dan unduhan laporan.">
         <x-admin.badge warna="hijau">Total {{ number_format($daftarLog->total()) }} Rekaman</x-admin.badge>
     </x-admin.header>
 
@@ -108,7 +108,7 @@
                         @endif
                         @if (! empty($log->data_lama) || ! empty($log->data_baru))
                             <details class="mt-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
-                                <summary class="cursor-pointer text-[11px] font-semibold text-zamrud select-none">Lihat Rincian Payload JSON</summary>
+                                <summary class="cursor-pointer text-[11px] font-semibold text-zamrud select-none">Lihat Rincian Perubahan Data</summary>
                                 <div class="mt-2 grid gap-2 sm:grid-cols-2">
                                     @if (! empty($log->data_lama))
                                         <div>

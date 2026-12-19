@@ -287,7 +287,7 @@
                     ['label' => 'Tahun Ajaran & Semester', 'ket' => 'Aktifkan semester berjalan', 'route' => 'admin.semester.index'],
                     ['label' => 'Data Siswa', 'ket' => 'Kelola data & impor siswa', 'route' => 'admin.siswa.index'],
                     ['label' => 'Data Guru', 'ket' => 'Biodata pendidik & NIP', 'route' => 'admin.guru.index'],
-                    ['label' => 'Akun & Multi-Role', 'ket' => 'Hak akses login pengguna', 'route' => 'admin.users.index'],
+                    ['label' => 'Akun & Peran Pengguna', 'ket' => 'Hak akses login pengguna', 'route' => 'admin.users.index'],
                     ['label' => 'Kelas & Rombel', 'ket' => 'Rombel & wali kelas', 'route' => 'admin.kelas.index'],
                     ['label' => 'Penugasan Pengampu', 'ket' => 'Relasi guru, mapel & kelas', 'route' => 'admin.pengampu.index'],
                     ['label' => 'Pasal Tata Tertib', 'ket' => 'Bobot poin & kategori', 'route' => 'admin.jenis-pelanggaran.index'],
@@ -296,11 +296,11 @@
             @endphp
 
             <div class="grid gap-4 lg:grid-cols-12">
-                {{-- Kolom Kiri: Log Aktivitas Sistem Terbaru --}}
+                {{-- Kolom Kiri: Riwayat Aktivitas Sistem Terbaru --}}
                 <div class="lg:col-span-7 overflow-hidden rounded-xl border border-disiplin-garis bg-white shadow-xs">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-disiplin-garis/70 px-4 py-3">
                         <div class="border-l-4 border-disiplin-aksi pl-2.5">
-                            <h3 class="text-sm font-bold text-disiplin-teks">Log Aktivitas Sistem Terbaru</h3>
+                            <h3 class="text-sm font-bold text-disiplin-teks">Riwayat Aktivitas Sistem Terbaru</h3>
                         </div>
                         @if (\Illuminate\Support\Facades\Route::has('admin.log-aktivitas.index'))
                             <a href="{{ route('admin.log-aktivitas.index') }}" class="text-xs font-semibold text-disiplin-aksi hover:underline">
@@ -343,7 +343,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="4" class="px-4 py-8 text-center text-disiplin-subteks">
-                                            Belum ada catatan log aktivitas sistem.
+                                            Belum ada catatan aktivitas sistem.
                                         </td>
                                     </tr>
                                 @endforelse
@@ -882,7 +882,7 @@
                     <div class="flex flex-wrap gap-2">
                         @if (\Illuminate\Support\Facades\Route::has('kepala-sekolah.kepatuhan.index'))
                             <x-admin.button :href="route('kepala-sekolah.kepatuhan.index', ['semester_id' => $semesterAktif?->id])" variant="secondary" size="sm">
-                                Audit Kepatuhan
+                                Pantau Kepatuhan
                             </x-admin.button>
                         @endif
                         @if (\Illuminate\Support\Facades\Route::has('kepala-sekolah.daftar-sp.index'))

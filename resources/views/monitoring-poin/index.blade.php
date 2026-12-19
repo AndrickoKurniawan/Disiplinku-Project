@@ -12,7 +12,7 @@
 @section('content')
     <x-admin.header
         judul="Monitoring Poin Pelanggaran Tahunan & Sanksi Bertahap"
-        subjudul="Akumulasi poin tahun ajaran dari v_poin_pelanggaran_tahunan (batas maks {{ $batasPoinMaks }} poin) dan antrean wajib sanksi dari v_perlu_sanksi_poin.">
+        subjudul="Pantau total poin pelanggaran siswa selama satu tahun ajaran (batas maksimal {{ $batasPoinMaks }} poin) beserta daftar siswa yang perlu segera ditindaklanjuti.">
         <x-admin.button :href="route($prefixRute.'.kasus.index')" variant="secondary">Daftar Kasus</x-admin.button>
         <x-admin.button :href="route($prefixRute.'.kasus.create')">+ Catat Pelanggaran</x-admin.button>
     </x-admin.header>

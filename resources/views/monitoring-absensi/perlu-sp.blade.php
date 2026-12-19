@@ -12,7 +12,7 @@
 @section('content')
     <x-admin.header
         judul="Daftar Siswa Memenuhi Syarat SP (Jalur Alfa)"
-        subjudul="Sumber data langsung dari view v_perlu_sp berdasarkan akumulasi Alfa per mata pelajaran (termasuk saldo awal siswa pindahan).">
+        subjudul="Daftar siswa yang jumlah ketidakhadiran tanpa keterangannya (Alfa) telah mencapai batas penerbitan Surat Peringatan pada mata pelajaran terkait.">
         <x-admin.button :href="route($prefixRute.'.monitoring.index', ['semester_id' => $semesterId])" variant="secondary">Monitoring Kehadiran</x-admin.button>
     </x-admin.header>
 

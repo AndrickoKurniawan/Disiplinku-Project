@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Audit Kepatuhan Input Absensi Guru')
+@section('title', 'Pemantauan Kepatuhan Input Absensi Guru')
 @section('page_title', 'Kepatuhan Input Absensi Guru Mata Pelajaran')
 
 @section('breadcrumb')
@@ -17,8 +17,8 @@
     @endphp
 
     <x-admin.header
-        judul="Audit Kepatuhan Input Absensi Guru Mapel"
-        subjudul="Monitoring jumlah pertemuan tercatat dan tanggal sesi tatap muka terakhir per guru dan kelas ampu.">
+        judul="Pemantauan Kepatuhan Input Absensi Guru"
+        subjudul="Pantau jumlah pertemuan yang telah diisi serta tanggal pencatatan absensi terakhir dari setiap guru dan kelas yang diampu.">
         <x-admin.badge warna="hijau">{{ $sudahInput }} Aktif Mencatat</x-admin.badge>
         <x-admin.badge :warna="$belumInput > 0 ? 'merah' : 'hijau'">{{ $belumInput }} Belum Input</x-admin.badge>
     </x-admin.header>

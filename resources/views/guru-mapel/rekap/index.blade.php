@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <x-admin.header judul="Rekap Kehadiran Semester" subjudul="Data dihitung dari view v_rekap_mapel_semester termasuk saldo awal siswa pindahan. Penanda merah otomatis jika kehadiran < {{ $batasHadirMin }}%.">
+    <x-admin.header judul="Rekap Kehadiran Semester" subjudul="Rekap kehadiran siswa berdasarkan seluruh sesi pertemuan yang tercatat pada semester ini. Penanda merah muncul otomatis jika persentase kehadiran di bawah {{ $batasHadirMin }}%.">
         @if ($pengampuTerpilih)
             <x-admin.button
                 :href="route('guru-mapel.rekap.cetak-pdf', ['pengampu_id' => $pengampuTerpilih->id])"
@@ -78,7 +78,6 @@
                             <th class="px-4 py-3 text-center">S</th>
                             <th class="px-4 py-3 text-center">I</th>
                             <th class="px-4 py-3 text-center">A</th>
-                            <th class="px-4 py-3 text-center">Saldo Awal (S/I/A)</th>
                             <th class="px-4 py-3 text-center">% Hadir</th>
                         </tr>
                     </thead>
@@ -101,9 +100,6 @@
                                 <td class="px-4 py-2.5 text-center">{{ $row->total_sakit }}</td>
                                 <td class="px-4 py-2.5 text-center">{{ $row->total_izin }}</td>
                                 <td class="px-4 py-2.5 text-center font-semibold {{ (int) $row->total_alfa > 0 ? 'text-red-700' : '' }}">{{ $row->total_alfa }}</td>
-                                <td class="px-4 py-2.5 text-center text-xs text-slate-500">
-                                    {{ $row->saldo_sakit }}/{{ $row->saldo_izin }}/{{ $row->saldo_alfa }}
-                                </td>
                                 <td class="px-4 py-2.5 text-center">
                                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold {{ $diBawahBatas ? 'bg-red-600 text-white' : 'bg-emerald-100 text-zamrud' }}">
                                         {{ number_format((float) $row->persentase_hadir, 1) }}%
@@ -112,7 +108,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="py-10 text-center text-slate-500">Belum ada data siswa untuk kelas & mapel ini.</td>
+                                <td colspan="9" class="py-10 text-center text-slate-500">Belum ada data siswa untuk kelas & mapel ini.</td>
                             </tr>
                         @endforelse
                     </tbody>

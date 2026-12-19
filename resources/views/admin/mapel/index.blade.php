@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <x-admin.header judul="Mata Pelajaran" subjudul="Master mata pelajaran yang dapat ditugaskan kepada guru pengampu.">
+    <x-admin.header judul="Mata Pelajaran" subjudul="Daftar mata pelajaran sekolah yang dapat ditugaskan kepada guru pengampu.">
         <x-admin.button :href="route('admin.pengampu.index')" variant="secondary">Penugasan Pengampu</x-admin.button>
         <x-admin.button :href="route('admin.mapel.create')" variant="emas">+ Tambah Mapel</x-admin.button>
     </x-admin.header>

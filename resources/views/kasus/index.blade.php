@@ -19,7 +19,7 @@
     <x-admin.header
         judul="Daftar Kasus & Pelanggaran Siswa"
         :subjudul="$isReadOnly
-            ? 'Mode pantau (read-only) untuk Administrator: lihat riwayat kasus, bukti, dan perkembangan pembinaan dari Guru BK / Wali Kelas.'
+            ? 'Mode pantau (hanya lihat) untuk Administrator: melihat riwayat kasus, lampiran bukti, dan perkembangan pembinaan dari Guru BK atau Wali Kelas.'
             : 'Pencatatan kejadian pelanggaran tata tertib, lampiran bukti, dan riwayat tindak lanjut pembinaan.'">
         @if ($konteks['bisaMonitoringPoin'])
             <x-admin.button :href="route($konteks['prefixRute'].'.monitoring-poin.index')" variant="emas">

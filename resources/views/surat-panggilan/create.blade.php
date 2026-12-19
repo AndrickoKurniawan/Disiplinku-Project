@@ -14,7 +14,7 @@
 @section('content')
     <x-admin.header
         judul="Form Penerbitan Surat Panggilan Orang Tua / Wali"
-        subjudul="Estimasi nomor surat otomatis berikutnya: {{ $estimasiNomor }} (Catatan internal & detail kasus tidak akan dicetak pada PDF).">
+        subjudul="Perkiraan nomor surat otomatis berikutnya: {{ $estimasiNomor }}. Catatan internal dan detail kasus hanya tersimpan di sistem dan tidak dicetak pada surat.">
         <x-admin.button :href="route($konteks['prefixRute'].'.surat-panggilan.index')" variant="secondary">
             Kembali ke Daftar
         </x-admin.button>

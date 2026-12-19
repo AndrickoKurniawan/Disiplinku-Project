@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <x-admin.header judul="Penugasan Guru Pengampu" subjudul="Guru + Mata Pelajaran + Kelas + Semester. Satu mapel per kelas hanya memiliki satu pengampu.">
+    <x-admin.header judul="Penugasan Guru Pengampu" subjudul="Atur penugasan guru pada setiap mata pelajaran dan kelas. Satu mata pelajaran di satu kelas hanya diampu oleh satu guru.">
         <x-admin.button :href="route('admin.pengampu.create', ['semester_id' => $semesterId])" variant="emas">+ Tambah Penugasan</x-admin.button>
     </x-admin.header>
 

@@ -14,7 +14,7 @@
 @section('content')
     <x-admin.header
         judul="Form Penerbitan Surat Peringatan (SP 1 / SP 2 / SP 3)"
-        subjudul="Nomor surat dihasilkan otomatis secara berurutan per tahun tanpa bentrok (Estimasi nomor berikutnya: {{ $estimasiNomor }}).">
+        subjudul="Nomor surat dibuat otomatis secara berurutan setiap tahun (perkiraan nomor berikutnya: {{ $estimasiNomor }}).">
         <x-admin.button :href="route($konteks['prefixRute'].'.surat-peringatan.index')" variant="secondary">
             Kembali ke Daftar SP
         </x-admin.button>
@@ -28,8 +28,8 @@
                 label="Jalur Penerbitan SP"
                 :value="$jalur"
                 :options="[
-                    'alfa' => 'Jalur Ketidakhadiran Alfa (v_perlu_sp)',
-                    'poin' => 'Jalur Akumulasi Poin Sanksi (v_perlu_sanksi_poin)',
+                    'alfa' => 'Jalur Ketidakhadiran (Alfa per Mata Pelajaran)',
+                    'poin' => 'Jalur Akumulasi Poin Pelanggaran',
                 ]"
             />
             <x-admin.select
@@ -78,7 +78,7 @@
             @if ($jalur === 'alfa')
                 <div>
                     <label for="kandidat_key" class="mb-1 block text-sm font-medium text-slate-700">
-                        Siswa Memenuhi Syarat SP Jalur Alfa (<code class="text-xs">v_perlu_sp</code>) <span class="text-red-500">*</span>
+                        Siswa Memenuhi Syarat SP Jalur Alfa <span class="text-red-500">*</span>
                     </label>
                     <select id="kandidat_key" name="kandidat_key" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-zamrud focus:outline-none focus:ring-2 focus:ring-zamrud/20">
@@ -98,7 +98,7 @@
                     </select>
                     @if ($kandidatAlfa->isEmpty())
                         <p class="mt-1.5 text-xs font-medium text-amber-700">
-                            Saat ini belum ada kandidat siswa di <code>v_perlu_sp</code> pada filter kelas/semester ini.
+                            Saat ini belum ada siswa yang memenuhi syarat SP Jalur Alfa pada pilihan kelas dan semester ini.
                         </p>
                     @endif
                     @error('kandidat_key')
@@ -108,7 +108,7 @@
             @else
                 <div>
                     <label for="kandidat_key" class="mb-1 block text-sm font-medium text-slate-700">
-                        Siswa Memenuhi Syarat Jalur Poin Sanksi (<code class="text-xs">v_perlu_sanksi_poin</code>) <span class="text-red-500">*</span>
+                        Siswa Memenuhi Syarat Sanksi Jalur Poin <span class="text-red-500">*</span>
                     </label>
                     <select id="kandidat_key" name="kandidat_key" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-zamrud focus:outline-none focus:ring-2 focus:ring-zamrud/20">
@@ -129,7 +129,7 @@
                     </select>
                     @if ($kandidatPoin->isEmpty())
                         <p class="mt-1.5 text-xs font-medium text-amber-700">
-                            Saat ini belum ada kandidat siswa di <code>v_perlu_sanksi_poin</code> pada filter kelas/tahun ajaran ini.
+                            Saat ini belum ada siswa yang memenuhi syarat sanksi jalur poin pada pilihan kelas dan tahun ajaran ini.
                         </p>
                     @endif
                     @error('kandidat_key')

@@ -21,7 +21,7 @@
 @section('content')
     <x-admin.header
         judul="{{ $pengampu->mapel?->nama_mapel }} — Kelas {{ $pengampu->kelas?->nama_kelas }}"
-        subjudul="{{ $isEdit ? 'Perbarui detail pertemuan dan status kehadiran siswa.' : 'Seluruh siswa otomatis berstatus Hadir (H). Ubah hanya siswa yang S, I, A, atau T.' }}">
+        subjudul="{{ $isEdit ? 'Perbarui detail pertemuan dan status kehadiran siswa.' : 'Seluruh siswa otomatis berstatus Hadir (H). Ubah hanya untuk siswa yang Sakit (S), Izin (I), atau Alfa (A).' }}">
         <x-admin.button :href="route('guru-mapel.absensi.riwayat', $pengampu)" variant="secondary">Kembali ke Riwayat</x-admin.button>
     </x-admin.header>
 

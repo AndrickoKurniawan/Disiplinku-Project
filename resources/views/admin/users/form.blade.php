@@ -44,7 +44,7 @@
             </div>
 
             <fieldset class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <legend class="px-2 text-sm font-semibold text-zamrud">Peran Tambahan (Multi-Role Simultan)</legend>
+                <legend class="px-2 text-sm font-semibold text-zamrud">Peran Tambahan (Aktif Bersamaan)</legend>
                 <p class="mb-3 text-xs text-slate-500">Centang peran tambahan yang aktif secara bersamaan pada akun pengguna ini.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($labelPeran as $kode => $label)

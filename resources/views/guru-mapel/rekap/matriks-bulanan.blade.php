@@ -12,7 +12,7 @@
 @endsection
 
 @section('content')
-    <x-admin.header judul="Matriks Ketidakhadiran Bulanan" subjudul="Agregasi bulanan dari view v_rekap_bulanan_mapel dengan penanda merah otomatis jika kehadiran < {{ $batasHadirMin }}%.">
+    <x-admin.header judul="Matriks Ketidakhadiran Bulanan" subjudul="Ringkasan ketidakhadiran siswa per bulan dalam satu semester. Penanda merah muncul otomatis jika persentase kehadiran di bawah {{ $batasHadirMin }}%.">
         @if ($pengampuTerpilih)
             <x-admin.button
                 :href="route('guru-mapel.rekap.matriks.cetak-pdf', ['pengampu_id' => $pengampuTerpilih->id])"

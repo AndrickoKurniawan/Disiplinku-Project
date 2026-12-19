@@ -12,7 +12,7 @@
 @section('content')
     <x-admin.header
         judul="Surat Peringatan Siswa (SP 1, SP 2, SP 3)"
-        subjudul="Penerbitan SP dua jalur (Alfa per Mapel & Akumulasi Poin Tahunan), pelacakan penyerahan orang tua, serta cetak PDF resmi.">
+        subjudul="Kelola penerbitan Surat Peringatan dari jalur ketidakhadiran (Alfa) dan poin pelanggaran, pantau penyerahan kepada orang tua, serta cetak surat resmi.">
         <x-admin.button :href="route($konteks['prefixRute'].'.surat-panggilan.index')" variant="secondary">
             Surat Panggilan Ortu
         </x-admin.button>
@@ -35,7 +35,7 @@
         <div class="rounded-xl border border-red-200 bg-white p-4 shadow-xs">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Antrean Jalur Alfa</p>
-                <span class="rounded-lg bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700">v_perlu_sp</span>
+                <span class="rounded-lg bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700">Jalur Alfa</span>
             </div>
             <p class="mt-2 text-2xl font-bold text-red-600">{{ $kandidatAlfa->count() }} Siswa/Mapel</p>
             <p class="mt-0.5 text-xs text-slate-500">Memenuhi ambang Alfa belum terbit SP</p>
@@ -44,7 +44,7 @@
         <div class="rounded-xl border border-emas/50 bg-white p-4 shadow-xs">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Antrean Jalur Poin</p>
-                <span class="rounded-lg bg-emas-soft px-2.5 py-1 text-xs font-bold text-emas-dark">v_perlu_sanksi_poin</span>
+                <span class="rounded-lg bg-emas-soft px-2.5 py-1 text-xs font-bold text-emas-dark">Jalur Poin</span>
             </div>
             <p class="mt-2 text-2xl font-bold text-amber-700">{{ $kandidatPoin->count() }} Siswa</p>
             <p class="mt-0.5 text-xs text-slate-500">Memenuhi ambang sanksi poin tahunan</p>

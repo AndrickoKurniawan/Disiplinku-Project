@@ -38,7 +38,7 @@
         :subjudul="($kasus->jenisPelanggaran?->kode ?? '-') . ' — ' . ($kasus->jenisPelanggaran?->nama_jenis ?? '-')">
         @if ($isReadOnly)
             <x-admin.badge warna="slate" class="px-3 py-1 text-xs">
-                Mode Pantau (Read-Only)
+                Mode Pantau (Hanya Lihat)
             </x-admin.badge>
         @endif
         <x-admin.badge :warna="$warnaStatus" class="px-3 py-1 text-xs">
@@ -305,7 +305,7 @@
                             <x-admin.badge :warna="$warnaStatus">{{ ucfirst($kasus->status) }}</x-admin.badge>
                         </div>
                         <p class="leading-relaxed">
-                            Akun <strong>Administrator</strong> berada pada mode pantau (<em>read-only</em>). Perubahan status kasus, pencatatan tindak lanjut, dan pengelolaan lampiran bukti dilakukan oleh <strong>Guru BK</strong> atau <strong>Wali Kelas</strong>.
+                            Akun <strong>Administrator</strong> berada pada mode pantau (<em>hanya lihat</em>). Perubahan status kasus, pencatatan tindak lanjut, dan pengelolaan lampiran bukti dilakukan oleh <strong>Guru BK</strong> atau <strong>Wali Kelas</strong>.
                         </p>
                     </div>
                 </x-admin.card>
