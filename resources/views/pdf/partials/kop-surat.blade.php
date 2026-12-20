@@ -1,22 +1,30 @@
 @php
-    $kandidatLogo = array_filter([
+    $muatLogoBase64 = static function (array $kandidat): ?string {
+        $path = collect(array_filter($kandidat))->first(fn ($p) => is_file($p) && is_readable($p));
+        if (! $path) {
+            return null;
+        }
+        $mime = mime_content_type($path) ?: 'image/png';
+        $konten = file_get_contents($path);
+        return $konten !== false ? ('data:' . $mime . ';base64,' . base64_encode($konten)) : null;
+    };
+
+    // Logo Kiri: utamakan unggahan Admin (logo_kabupaten_path), fallback ke logo default
+    $logoKiriBase64 = $muatLogoBase64([
+        $pengaturan->logo_kabupaten_path ? public_path($pengaturan->logo_kabupaten_path) : null,
+        $pengaturan->logo_kabupaten_path ? storage_path('app/public/' . ltrim($pengaturan->logo_kabupaten_path, '/')) : null,
         public_path('images/lambang-kabupaten-siak.png'),
         public_path('images/Lambang_Kabupaten_Siak.png'),
         public_path('images/Lambang_Kabupaten_Siak.jpg'),
-        $pengaturan->logo_kabupaten_path ? public_path($pengaturan->logo_kabupaten_path) : null,
-        $pengaturan->logo_kabupaten_path ? storage_path('app/public/' . ltrim($pengaturan->logo_kabupaten_path, '/')) : null,
     ]);
 
-    $logoPath = collect($kandidatLogo)->first(fn ($path) => is_file($path) && is_readable($path));
-    $logoSiakBase64 = null;
+    // Logo Kanan: opsional, hanya tampil jika Admin mengunggah logo kanan (logo_sekolah_path)
+    $logoKananBase64 = $muatLogoBase64([
+        $pengaturan->logo_sekolah_path ? public_path($pengaturan->logo_sekolah_path) : null,
+        $pengaturan->logo_sekolah_path ? storage_path('app/public/' . ltrim($pengaturan->logo_sekolah_path, '/')) : null,
+    ]);
 
-    if ($logoPath) {
-        $mime = mime_content_type($logoPath) ?: 'image/png';
-        $konten = file_get_contents($logoPath);
-        if ($konten !== false) {
-            $logoSiakBase64 = 'data:' . $mime . ';base64,' . base64_encode($konten);
-        }
-    }
+    $pakaiDuaLogo = $logoKananBase64 !== null;
 
     $fontFileUrl = static function (string $filename): ?string {
         $path = public_path('fonts/' . $filename);
@@ -127,13 +135,18 @@
         width: 2.08cm;
         height: auto;
     }
+    .kop-surat-logo-kanan {
+        margin-left: auto;
+    }
     .kop-surat-teks-td {
-        width: 81%;
+        width: {{ $pakaiDuaLogo ? '74%' : '81%' }};
         text-align: center;
         padding: 0 0 3.5pt 0 !important;
     }
     .kop-surat-kanan-td {
-        width: 6%;
+        width: {{ $pakaiDuaLogo ? '13%' : '6%' }};
+        text-align: right;
+        padding: {{ $pakaiDuaLogo ? '0 1pt 3.5pt 2pt' : '0' }} !important;
     }
     .kop-baris-instansi {
         font-family: 'KopGothic', 'Century Gothic', Helvetica, Arial, sans-serif;
@@ -195,11 +208,11 @@
     <table class="kop-surat-tabel">
         <tr>
             <td class="kop-surat-logo-td">
-                @if ($logoSiakBase64)
-                    <img src="{{ $logoSiakBase64 }}" alt="Lambang Kabupaten Siak" class="kop-surat-logo">
+                @if ($logoKiriBase64)
+                    <img src="{{ $logoKiriBase64 }}" alt="Logo Kiri Kop Surat" class="kop-surat-logo">
                 @else
                     <div style="border: 1px dashed #dc2626; color: #dc2626; padding: 6px; font-size: 7pt; text-align: center;">
-                        Simpan logo di<br>public/images/<br>lambang-kabupaten-siak.png
+                        Logo kiri belum<br>diunggah di<br>Pengaturan Sekolah
                     </div>
                 @endif
             </td>
@@ -217,7 +230,11 @@
                     <div class="kop-baris-detail">{{ $barisKode }}</div>
                 @endif
             </td>
-            <td class="kop-surat-kanan-td"></td>
+            <td class="kop-surat-kanan-td">
+                @if ($logoKananBase64)
+                    <img src="{{ $logoKananBase64 }}" alt="Logo Kanan Kop Surat" class="kop-surat-logo kop-surat-logo-kanan">
+                @endif
+            </td>
         </tr>
     </table>
     <div class="kop-garis-atas"></div>

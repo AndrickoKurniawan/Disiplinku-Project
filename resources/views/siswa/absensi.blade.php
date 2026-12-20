@@ -128,7 +128,6 @@
                             'S' => ['Sakit', 'kuning'],
                             'I' => ['Izin', 'emas'],
                             'A' => ['Alfa', 'merah'],
-                            'T' => ['Terlambat', 'oranye'],
                             default => ['Hadir', 'hijau'],
                         };
                     @endphp
