@@ -37,7 +37,7 @@ Route::get('/', function () {
         return redirect()->route('dashboard');
     }
 
-    return redirect()->route('login');
+    return app()->call([app(AuthController::class), 'showLoginForm']);
 });
 
 Route::middleware('guest')->group(function (): void {
