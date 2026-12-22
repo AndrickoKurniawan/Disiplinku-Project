@@ -13,6 +13,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use App\Support\SqlView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -49,7 +50,7 @@ class RekapAbsensiController extends Controller
 
         $rekapSiswa = collect();
         if ($pengampuTerpilih !== null) {
-            $rekapSiswa = DB::table('v_rekap_mapel_semester')
+            $rekapSiswa = SqlView::table('v_rekap_mapel_semester')
                 ->where('pengampu_id', $pengampuTerpilih->id)
                 ->orderBy('nama_siswa')
                 ->get();
@@ -353,12 +354,12 @@ class RekapAbsensiController extends Controller
      */
     private function susunBarisMatriks(Pengampu $pengampu, array $bulanSemester): Collection
     {
-        $rekapSemester = DB::table('v_rekap_mapel_semester')
+        $rekapSemester = SqlView::table('v_rekap_mapel_semester')
             ->where('pengampu_id', $pengampu->id)
             ->orderBy('nama_siswa')
             ->get();
 
-        $bulananRows = DB::table('v_rekap_bulanan_mapel')
+        $bulananRows = SqlView::table('v_rekap_bulanan_mapel')
             ->where('pengampu_id', $pengampu->id)
             ->whereNotNull('bulan')
             ->get()

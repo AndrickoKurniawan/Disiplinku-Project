@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\File;
 
 class User extends Authenticatable
 {
@@ -79,6 +80,7 @@ class User extends Authenticatable
         'email',
         'password_hash',
         'role',
+        'avatar',
         'avatar_url',
         'wajib_ganti_password',
         'password_diubah_pada',
@@ -284,6 +286,70 @@ class User extends Authenticatable
         }
 
         return $letters !== '' ? $letters : 'DS';
+    }
+
+    /**
+     * Path fisik file foto profil di dalam folder public/uploads/avatars.
+     */
+    public function avatarPublicPath(): ?string
+    {
+        $namaFile = basename(trim((string) $this->avatar));
+
+        if ($namaFile === '' || $namaFile === '.' || $namaFile === '..') {
+            return null;
+        }
+
+        return public_path('uploads/avatars/'.$namaFile);
+    }
+
+    /**
+     * Periksa apakah user memiliki file foto profil yang tersimpan di server.
+     */
+    public function hasAvatar(): bool
+    {
+        $path = $this->avatarPublicPath();
+
+        return $path !== null && File::isFile($path);
+    }
+
+    /**
+     * Hapus file fisik foto profil dari folder public/uploads/avatars jika ada.
+     */
+    public function hapusFileAvatar(): void
+    {
+        $path = $this->avatarPublicPath();
+
+        if ($path !== null && File::isFile($path)) {
+            File::delete($path);
+        }
+    }
+
+    /**
+     * URL foto profil pengguna atau fallback SVG avatar inisial nama.
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->hasAvatar()) {
+            $namaFile = basename(trim((string) $this->avatar));
+
+            return asset('uploads/avatars/'.$namaFile);
+        }
+
+        $inisial = htmlspecialchars($this->initials(), ENT_QUOTES, 'UTF-8');
+        $svg = <<<SVG
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="{$inisial}">
+            <defs>
+                <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#29569B"/>
+                    <stop offset="100%" stop-color="#0B254D"/>
+                </linearGradient>
+            </defs>
+            <rect width="128" height="128" fill="url(#bg)"/>
+            <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle" fill="#FFDEA8" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="1">{$inisial}</text>
+        </svg>
+        SVG;
+
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     public function pertemuanDiinput(): HasMany

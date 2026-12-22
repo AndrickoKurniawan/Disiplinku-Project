@@ -136,16 +136,16 @@
             </div>
         @endif
 
-        {{-- Dropdown Profil Pengguna (Avatar Inisial Polos) --}}
+        {{-- Dropdown Profil Pengguna (Foto Profil Bulat / Fallback Inisial) --}}
         @if ($authUser)
             <div class="relative">
                 <button type="button"
                         data-dropdown-toggle="user-profile-menu"
                         aria-expanded="false"
                         class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white py-1.5 pr-3 pl-1.5 text-left transition hover:border-zamrud/40 hover:bg-slate-50">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zamrud text-xs font-bold tracking-wide text-emas-light">
-                        {{ $authUser->initials() }}
-                    </span>
+                    <img src="{{ $authUser->avatar_url }}"
+                         alt="Foto profil {{ $authUser->nama_lengkap }}"
+                         class="h-8 w-8 shrink-0 rounded-full border border-zamrud/20 bg-zamrud object-cover">
                     <span class="hidden min-w-0 sm:block">
                         <span class="block max-w-[160px] truncate text-xs font-semibold text-slate-800">{{ $authUser->nama_lengkap }}</span>
                         <span class="block max-w-[190px] truncate text-[11px] font-medium text-zamrud" title="{{ $ringkasanPeranAkun }}">{{ $ringkasanPeranAkun }}</span>
@@ -158,9 +158,14 @@
                 <div id="user-profile-menu"
                      data-dropdown-menu
                      class="absolute right-0 mt-2 hidden w-64 max-w-[calc(100vw-1.5rem)] origin-top-right rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5">
-                    <div class="border-b border-slate-100 px-3 py-2.5">
-                        <p class="truncate text-sm font-semibold text-slate-800">{{ $authUser->nama_lengkap }}</p>
-                        <p class="mt-0.5 text-xs leading-snug text-slate-500">{{ '@'.$authUser->username }} &bull; {{ $ringkasanPeranAkun }}</p>
+                    <div class="flex items-center gap-3 border-b border-slate-100 px-3 py-2.5">
+                        <img src="{{ $authUser->avatar_url }}"
+                             alt="Foto profil {{ $authUser->nama_lengkap }}"
+                             class="h-10 w-10 shrink-0 rounded-full border border-slate-200 bg-zamrud object-cover">
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold text-slate-800">{{ $authUser->nama_lengkap }}</p>
+                            <p class="mt-0.5 text-xs leading-snug text-slate-500">{{ '@'.$authUser->username }} &bull; {{ $ringkasanPeranAkun }}</p>
+                        </div>
                     </div>
 
                     <div class="my-1 space-y-0.5">

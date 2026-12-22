@@ -69,6 +69,8 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
 
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::post('/profil/avatar', [ProfilController::class, 'updateAvatar'])->name('profil.avatar.update');
+    Route::delete('/profil/avatar', [ProfilController::class, 'destroyAvatar'])->name('profil.avatar.destroy');
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password.update');
 
     Route::prefix('admin')

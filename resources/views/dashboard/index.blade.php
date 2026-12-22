@@ -119,16 +119,23 @@
             <div class="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-emas/15 blur-2xl"></div>
 
             <div class="relative z-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h2 class="text-base font-bold tracking-tight text-white sm:text-lg">
-                        Selamat bertugas, {{ $authUser->nama_lengkap }}
-                    </h2>
-                    <div class="inline-flex flex-wrap items-center gap-1.5">
-                        @foreach (($daftarPeran ?? $authUser->availableRoles()) as $kodePeranBadge)
-                            <span class="inline-flex items-center rounded-full bg-emas px-2.5 py-0.5 text-[11px] font-bold text-emas-teks">
-                                {{ \App\Models\User::labelForRole($kodePeranBadge) }}
-                            </span>
-                        @endforeach
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('profil.edit') }}" class="shrink-0">
+                        <img src="{{ $authUser->avatar_url }}"
+                             alt="Foto profil {{ $authUser->nama_lengkap }}"
+                             class="h-10 w-10 rounded-full border-2 border-emas/70 bg-zamrud object-cover shadow-xs">
+                    </a>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 class="text-base font-bold tracking-tight text-white sm:text-lg">
+                            Selamat bertugas, {{ $authUser->nama_lengkap }}
+                        </h2>
+                        <div class="inline-flex flex-wrap items-center gap-1.5">
+                            @foreach (($daftarPeran ?? $authUser->availableRoles()) as $kodePeranBadge)
+                                <span class="inline-flex items-center rounded-full bg-emas px-2.5 py-0.5 text-[11px] font-bold text-emas-teks">
+                                    {{ \App\Models\User::labelForRole($kodePeranBadge) }}
+                                </span>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
 

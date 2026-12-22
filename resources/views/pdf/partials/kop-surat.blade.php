@@ -9,7 +9,6 @@
         return $konten !== false ? ('data:' . $mime . ';base64,' . base64_encode($konten)) : null;
     };
 
-    // Logo Kiri: utamakan unggahan Admin (logo_kabupaten_path), fallback ke logo default
     $logoKiriBase64 = $muatLogoBase64([
         $pengaturan->logo_kabupaten_path ? public_path($pengaturan->logo_kabupaten_path) : null,
         $pengaturan->logo_kabupaten_path ? storage_path('app/public/' . ltrim($pengaturan->logo_kabupaten_path, '/')) : null,
@@ -18,26 +17,12 @@
         public_path('images/Lambang_Kabupaten_Siak.jpg'),
     ]);
 
-    // Logo Kanan: opsional, hanya tampil jika Admin mengunggah logo kanan (logo_sekolah_path)
     $logoKananBase64 = $muatLogoBase64([
         $pengaturan->logo_sekolah_path ? public_path($pengaturan->logo_sekolah_path) : null,
         $pengaturan->logo_sekolah_path ? storage_path('app/public/' . ltrim($pengaturan->logo_sekolah_path, '/')) : null,
     ]);
 
     $pakaiDuaLogo = $logoKananBase64 !== null;
-
-    $fontFileUrl = static function (string $filename): ?string {
-        $path = public_path('fonts/' . $filename);
-        if (! is_file($path) || ! is_readable($path)) {
-            return null;
-        }
-        return 'file:///' . ltrim(str_replace('\\', '/', $path), '/');
-    };
-
-    $fontGothicReg  = $fontFileUrl('gothic.ttf');
-    $fontGothicBold = $fontFileUrl('gothicb.ttf');
-    $fontSegoeReg   = $fontFileUrl('segoeui.ttf');
-    $fontSegoeBold  = $fontFileUrl('segoeuib.ttf');
 
     $lebarKop = ($landscapeKop ?? false) ? '18cm' : '100%';
 
@@ -77,39 +62,6 @@
 @endphp
 
 <style>
-    @if ($fontGothicReg)
-    @font-face {
-        font-family: 'KopGothic';
-        src: url('{{ $fontGothicReg }}') format('truetype');
-        font-weight: 400;
-        font-style: normal;
-    }
-    @endif
-    @if ($fontGothicBold)
-    @font-face {
-        font-family: 'KopGothic';
-        src: url('{{ $fontGothicBold }}') format('truetype');
-        font-weight: 700;
-        font-style: normal;
-    }
-    @endif
-    @if ($fontSegoeReg)
-    @font-face {
-        font-family: 'KopBody';
-        src: url('{{ $fontSegoeReg }}') format('truetype');
-        font-weight: 400;
-        font-style: normal;
-    }
-    @endif
-    @if ($fontSegoeBold)
-    @font-face {
-        font-family: 'KopBody';
-        src: url('{{ $fontSegoeBold }}') format('truetype');
-        font-weight: 700;
-        font-style: normal;
-    }
-    @endif
-
     .kop-surat-wrap {
         width: {{ $lebarKop }};
         margin: 0 auto 12pt auto;
@@ -149,7 +101,7 @@
         padding: {{ $pakaiDuaLogo ? '0 1pt 3.5pt 2pt' : '0' }} !important;
     }
     .kop-baris-instansi {
-        font-family: 'KopGothic', 'Century Gothic', Helvetica, Arial, sans-serif;
+        font-family: Helvetica, Arial, sans-serif;
         font-size: 16pt;
         font-weight: 400;
         line-height: 1.06;
@@ -159,7 +111,7 @@
         padding: 0;
     }
     .kop-baris-dinas {
-        font-family: 'KopGothic', 'Century Gothic', Helvetica, Arial, sans-serif;
+        font-family: Helvetica, Arial, sans-serif;
         font-size: 13pt;
         font-weight: 400;
         line-height: 1.08;
@@ -168,7 +120,7 @@
         padding: 0;
     }
     .kop-baris-sekolah {
-        font-family: 'KopGothic', 'Century Gothic', Helvetica, Arial, sans-serif;
+        font-family: Helvetica, Arial, sans-serif;
         font-size: 22.5pt;
         font-weight: 700;
         line-height: 1.06;
@@ -178,7 +130,7 @@
         padding: 0;
     }
     .kop-baris-detail {
-        font-family: 'KopBody', 'Segoe UI', Arial, Helvetica, sans-serif;
+        font-family: Helvetica, Arial, sans-serif;
         font-size: 10.2pt;
         font-weight: 400;
         line-height: 1.24;

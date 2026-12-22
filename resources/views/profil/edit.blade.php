@@ -9,6 +9,95 @@
     <span class="font-medium text-zamrud">Profil & Ubah Sandi</span>
 @endsection
 
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" crossorigin="anonymous">
+    <style>
+        #avatar-cropper-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-color: rgba(15, 23, 42, 0.55);
+        }
+        #avatar-cropper-modal.is-open {
+            display: flex;
+        }
+        #avatar-cropper-dialog {
+            width: 100%;
+            max-width: 26rem;
+            max-height: calc(100dvh - 2rem);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .avatar-cropper-stage {
+            position: relative;
+            width: 100%;
+            height: min(68vw, 19rem);
+            min-height: 14.5rem;
+            background-color: #0f172a;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        .avatar-cropper-stage img {
+            display: block;
+            max-width: 100%;
+        }
+        #avatar-cropper-modal .cropper-view-box,
+        #avatar-cropper-modal .cropper-face {
+            border-radius: 50%;
+        }
+        #avatar-cropper-modal .cropper-view-box {
+            outline: 2px solid rgba(255, 255, 255, 0.9);
+            outline-offset: -1px;
+        }
+        #avatar-cropper-modal .cropper-face {
+            background-color: transparent;
+        }
+        #avatar-cropper-modal .cropper-line,
+        #avatar-cropper-modal .cropper-point,
+        #avatar-cropper-modal .cropper-dashed {
+            display: none;
+        }
+        #avatar-cropper-modal .cropper-modal {
+            background-color: #0f172a;
+            opacity: 0.62;
+        }
+        #cropper-zoom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 0.25rem;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+            cursor: pointer;
+        }
+        #cropper-zoom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 0.95rem;
+            height: 0.95rem;
+            border-radius: 9999px;
+            background: #29569B;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+        }
+        #cropper-zoom-slider::-moz-range-thumb {
+            width: 0.95rem;
+            height: 0.95rem;
+            border-radius: 9999px;
+            background: #29569B;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+        }
+    </style>
+@endpush
+
 @section('content')
     <div class="grid gap-6 lg:grid-cols-12">
         {{-- Kolom Kiri: Kartu Identitas Akun & Kepegawaian --}}
@@ -17,9 +106,10 @@
                 <div class="h-20 bg-gradient-to-r from-zamrud to-zamrud-dark"></div>
                 <div class="px-6 pb-6">
                     <div class="-mt-10 flex items-end justify-between">
-                        <div class="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-zamrud text-2xl font-extrabold tracking-wide text-emas-light shadow-sm">
-                            {{ $user->initials() }}
-                        </div>
+                        <img id="kartu-identitas-avatar"
+                             src="{{ $user->avatar_url }}"
+                             alt="Foto profil {{ $user->nama_lengkap }}"
+                             class="h-20 w-20 rounded-full border-4 border-white bg-zamrud object-cover shadow-sm">
                         <span class="rounded-full border border-zamrud/20 bg-zamrud-soft px-3 py-1 text-xs font-semibold text-zamrud">
                             Akun Aktif
                         </span>
@@ -85,8 +175,60 @@
             </div>
         </div>
 
-        {{-- Kolom Kanan: Form Informasi Profil & Form Ubah Kata Sandi --}}
+        {{-- Kolom Kanan: Foto Profil, Form Informasi Profil & Form Ubah Kata Sandi --}}
         <div class="space-y-6 lg:col-span-8">
+            {{-- Section Foto Profil --}}
+            <div id="foto-profil" class="rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="border-b border-slate-200 px-6 py-4">
+                    <h3 class="text-base font-bold text-slate-900">Foto Profil</h3>
+                </div>
+
+                <div class="p-6">
+                    <div class="flex flex-wrap items-center gap-5">
+                        <img id="avatar-live-preview"
+                             src="{{ $user->avatar_url }}"
+                             alt="Foto profil {{ $user->nama_lengkap }}"
+                             class="h-20 w-20 shrink-0 rounded-full border border-slate-200 bg-zamrud object-cover">
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <form id="form-upload-avatar"
+                                  method="POST"
+                                  action="{{ route('profil.avatar.update') }}"
+                                  enctype="multipart/form-data">
+                                @csrf
+                                <input id="avatar_input"
+                                       name="avatar"
+                                       type="file"
+                                       accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                                       class="sr-only">
+                                <label for="avatar_input"
+                                       class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-zamrud px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-zamrud-light focus-within:ring-2 focus-within:ring-zamrud/20">
+                                    {{ $user->hasAvatar() ? 'Ubah Foto' : 'Pilih Foto' }}
+                                </label>
+                            </form>
+
+                            @if ($user->hasAvatar())
+                                <form method="POST"
+                                      action="{{ route('profil.avatar.destroy') }}"
+                                      onsubmit="return confirm('Hapus foto profil saat ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 focus:ring-2 focus:ring-red-200 focus:outline-none">
+                                        Hapus
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+
+                    <p id="avatar-client-error" class="mt-3 hidden text-xs font-medium text-red-600"></p>
+                    @error('avatar')
+                        <p class="mt-3 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
             {{-- Form Perbarui Informasi Profil --}}
             <div class="rounded-xl border border-slate-200 bg-white shadow-xs">
                 <div class="border-b border-slate-200 px-6 py-4">
@@ -286,4 +428,401 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal Editor Foto Profil --}}
+    <div id="avatar-cropper-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-cropper-title">
+        <div id="avatar-cropper-dialog" class="rounded-xl border border-slate-200 bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+                <h3 id="avatar-cropper-title" class="text-sm font-bold text-slate-900">Atur Foto Profil</h3>
+                <button type="button"
+                        id="btn-cropper-close"
+                        aria-label="Batal"
+                        class="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 p-5">
+                <div class="avatar-cropper-stage">
+                    <img id="avatar-cropper-image" src="" alt="Atur Foto Profil">
+                </div>
+
+                {{-- Kontrol Zoom, Putar 90°, dan Reset --}}
+                <div class="flex items-center gap-2">
+                    <button type="button"
+                            id="btn-cropper-zoom-out"
+                            aria-label="Perkecil"
+                            class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+                        </svg>
+                    </button>
+
+                    <input id="cropper-zoom-slider"
+                           type="range"
+                           min="0"
+                           max="100"
+                           step="1"
+                           value="0"
+                           aria-label="Zoom"
+                           class="min-w-0 flex-1">
+
+                    <button type="button"
+                            id="btn-cropper-zoom-in"
+                            aria-label="Perbesar"
+                            class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                        </svg>
+                    </button>
+
+                    <span class="mx-0.5 h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
+
+                    <button type="button"
+                            id="btn-cropper-rotate"
+                            aria-label="Putar 90 derajat"
+                            class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 4.55a8 8 0 0 0-11 7.45 8 8 0 0 0 8 8 8 8 0 0 0 7.75-6M15 4.55V9h-4.45M15 4.55l3 3" />
+                        </svg>
+                    </button>
+
+                    <button type="button"
+                            id="btn-cropper-reset"
+                            aria-label="Reset"
+                            class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.708L3 8m0-5v5h5" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 border-t border-slate-200 px-5 py-3.5">
+                <button type="button"
+                        id="btn-cropper-cancel"
+                        class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus:ring-2 focus:ring-slate-200 focus:outline-none">
+                    Batal
+                </button>
+                <button type="button"
+                        id="btn-cropper-save"
+                        class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-zamrud px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-zamrud-light focus:ring-2 focus:ring-zamrud/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js" crossorigin="anonymous"></script>
+    <script>
+        (function () {
+            const avatarInput = document.getElementById('avatar_input');
+            const formUpload = document.getElementById('form-upload-avatar');
+            const errorEl = document.getElementById('avatar-client-error');
+            const modal = document.getElementById('avatar-cropper-modal');
+            const cropperImg = document.getElementById('avatar-cropper-image');
+            const zoomSlider = document.getElementById('cropper-zoom-slider');
+            const btnZoomOut = document.getElementById('btn-cropper-zoom-out');
+            const btnZoomIn = document.getElementById('btn-cropper-zoom-in');
+            const btnRotate = document.getElementById('btn-cropper-rotate');
+            const btnReset = document.getElementById('btn-cropper-reset');
+            const btnCancel = document.getElementById('btn-cropper-cancel');
+            const btnClose = document.getElementById('btn-cropper-close');
+            const btnSave = document.getElementById('btn-cropper-save');
+
+            if (!avatarInput || !formUpload || !modal || !cropperImg || !btnSave) {
+                return;
+            }
+
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            let cropper = null;
+            let sourceObjectUrl = null;
+            let baseZoom = 1;
+            let maxZoom = 3;
+            let syncingSlider = false;
+            let sedangMenyimpan = false;
+            let namaFileAsli = 'avatar';
+
+            const tampilkanError = function (pesan) {
+                if (!errorEl) {
+                    return;
+                }
+                if (pesan) {
+                    errorEl.textContent = pesan;
+                    errorEl.classList.remove('hidden');
+                } else {
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                }
+            };
+
+            const hapusCropper = function () {
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
+                if (sourceObjectUrl) {
+                    URL.revokeObjectURL(sourceObjectUrl);
+                    sourceObjectUrl = null;
+                }
+                cropperImg.onload = null;
+                cropperImg.onerror = null;
+                cropperImg.removeAttribute('src');
+                if (zoomSlider) {
+                    zoomSlider.value = '0';
+                }
+            };
+
+            const tutupModal = function (resetInput) {
+                modal.classList.remove('is-open');
+                document.body.style.overflow = '';
+                hapusCropper();
+                if (resetInput) {
+                    avatarInput.value = '';
+                }
+                sedangMenyimpan = false;
+                btnSave.disabled = false;
+                if (btnCancel) {
+                    btnCancel.disabled = false;
+                }
+            };
+
+            const perbaruiSliderDariRatio = function (ratio) {
+                if (!zoomSlider || maxZoom <= baseZoom) {
+                    return;
+                }
+                const persen = Math.round(((ratio - baseZoom) / (maxZoom - baseZoom)) * 100);
+                syncingSlider = true;
+                zoomSlider.value = String(Math.max(0, Math.min(100, persen)));
+                syncingSlider = false;
+            };
+
+            const hitungUlangRentangZoom = function () {
+                if (!cropper) {
+                    return;
+                }
+                const imgData = cropper.getImageData();
+                if (imgData && imgData.naturalWidth > 0) {
+                    baseZoom = imgData.width / imgData.naturalWidth;
+                    maxZoom = baseZoom * 3;
+                }
+            };
+
+            avatarInput.addEventListener('change', function () {
+                tampilkanError('');
+                const file = avatarInput.files && avatarInput.files[0];
+                if (!file) {
+                    return;
+                }
+
+                const ekstensiValid = /\.(jpe?g|png|webp)$/i.test(file.name || '');
+                if (!allowedTypes.includes(file.type) && !ekstensiValid) {
+                    avatarInput.value = '';
+                    tampilkanError('Format foto profil harus JPG, JPEG, PNG, atau WEBP.');
+                    return;
+                }
+
+                if (typeof Cropper === 'undefined') {
+                    avatarInput.value = '';
+                    tampilkanError('Editor foto gagal dimuat. Periksa koneksi jaringan Anda.');
+                    return;
+                }
+
+                namaFileAsli = ((file.name || 'avatar').replace(/\.[^/.]+$/, '') || 'avatar')
+                    .replace(/[^A-Za-z0-9_-]/g, '_')
+                    .slice(0, 40);
+
+                hapusCropper();
+                sourceObjectUrl = URL.createObjectURL(file);
+
+                cropperImg.onload = function () {
+                    cropperImg.onload = null;
+                    cropperImg.onerror = null;
+
+                    modal.classList.add('is-open');
+                    document.body.style.overflow = 'hidden';
+
+                    cropper = new Cropper(cropperImg, {
+                        aspectRatio: 1,
+                        viewMode: 1,
+                        dragMode: 'move',
+                        cropBoxMovable: false,
+                        cropBoxResizable: false,
+                        autoCropArea: 1,
+                        guides: false,
+                        center: false,
+                        highlight: false,
+                        background: false,
+                        responsive: true,
+                        checkOrientation: true,
+                        toggleDragModeOnDblclick: false,
+                        ready: function () {
+                            hitungUlangRentangZoom();
+                            if (zoomSlider) {
+                                zoomSlider.value = '0';
+                            }
+                        },
+                        zoom: function (event) {
+                            if (event.detail.ratio > maxZoom) {
+                                event.preventDefault();
+                                cropper.zoomTo(maxZoom);
+                                perbaruiSliderDariRatio(maxZoom);
+                                return;
+                            }
+                            if (!syncingSlider) {
+                                perbaruiSliderDariRatio(event.detail.ratio);
+                            }
+                        },
+                    });
+                };
+
+                cropperImg.onerror = function () {
+                    cropperImg.onload = null;
+                    cropperImg.onerror = null;
+                    tutupModal(true);
+                    tampilkanError('File yang diunggah wajib berupa gambar.');
+                };
+
+                cropperImg.src = sourceObjectUrl;
+            });
+
+            zoomSlider?.addEventListener('input', function () {
+                if (!cropper) {
+                    return;
+                }
+                const nilai = Number(zoomSlider.value) || 0;
+                const targetRatio = baseZoom + (nilai / 100) * (maxZoom - baseZoom);
+                syncingSlider = true;
+                cropper.zoomTo(targetRatio);
+                syncingSlider = false;
+            });
+
+            btnZoomOut?.addEventListener('click', function () {
+                if (!cropper) {
+                    return;
+                }
+                const imgData = cropper.getImageData();
+                const currentRatio = imgData.width / imgData.naturalWidth;
+                const step = (maxZoom - baseZoom) * 0.12;
+                cropper.zoomTo(Math.max(baseZoom, currentRatio - step));
+            });
+
+            btnZoomIn?.addEventListener('click', function () {
+                if (!cropper) {
+                    return;
+                }
+                const imgData = cropper.getImageData();
+                const currentRatio = imgData.width / imgData.naturalWidth;
+                const step = (maxZoom - baseZoom) * 0.12;
+                cropper.zoomTo(Math.min(maxZoom, currentRatio + step));
+            });
+
+            btnRotate?.addEventListener('click', function () {
+                if (!cropper) {
+                    return;
+                }
+                cropper.rotate(90);
+                const imgData = cropper.getImageData();
+                if (imgData && imgData.naturalWidth > 0) {
+                    const currentRatio = imgData.width / imgData.naturalWidth;
+                    if (currentRatio < baseZoom) {
+                        baseZoom = currentRatio;
+                        maxZoom = baseZoom * 3;
+                    }
+                    perbaruiSliderDariRatio(currentRatio);
+                }
+            });
+
+            btnReset?.addEventListener('click', function () {
+                if (!cropper) {
+                    return;
+                }
+                cropper.reset();
+                hitungUlangRentangZoom();
+                if (zoomSlider) {
+                    zoomSlider.value = '0';
+                }
+            });
+
+            btnCancel?.addEventListener('click', function () {
+                if (!sedangMenyimpan) {
+                    tutupModal(true);
+                }
+            });
+
+            btnClose?.addEventListener('click', function () {
+                if (!sedangMenyimpan) {
+                    tutupModal(true);
+                }
+            });
+
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal && !sedangMenyimpan) {
+                    tutupModal(true);
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && modal.classList.contains('is-open') && !sedangMenyimpan) {
+                    tutupModal(true);
+                }
+            });
+
+            btnSave.addEventListener('click', function () {
+                if (!cropper || sedangMenyimpan) {
+                    return;
+                }
+
+                sedangMenyimpan = true;
+                btnSave.disabled = true;
+                if (btnCancel) {
+                    btnCancel.disabled = true;
+                }
+
+                const canvas = cropper.getCroppedCanvas({
+                    width: 400,
+                    height: 400,
+                    fillColor: '#ffffff',
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: 'high',
+                });
+
+                if (!canvas) {
+                    tutupModal(true);
+                    tampilkanError('Gagal memproses foto profil.');
+                    return;
+                }
+
+                canvas.toBlob(function (blob) {
+                    if (!blob) {
+                        tutupModal(true);
+                        tampilkanError('Gagal menyimpan hasil pemotongan foto.');
+                        return;
+                    }
+
+                    if (blob.size > 2048 * 1024) {
+                        tutupModal(true);
+                        tampilkanError('Ukuran foto profil maksimal 2 MB (2048 KB).');
+                        return;
+                    }
+
+                    const fileHasil = new File([blob], namaFileAsli + '.jpg', {
+                        type: 'image/jpeg',
+                        lastModified: Date.now(),
+                    });
+
+                    const dt = new DataTransfer();
+                    dt.items.add(fileHasil);
+                    avatarInput.files = dt.files;
+
+                    tutupModal(false);
+                    formUpload.submit();
+                }, 'image/jpeg', 0.8);
+            });
+        })();
+    </script>
+@endpush

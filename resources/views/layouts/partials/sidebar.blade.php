@@ -323,8 +323,19 @@
         </button>
     </div>
 
-    {{-- Daftar Peran Akun di Sidebar --}}
+    {{-- Profil Singkat & Daftar Peran Akun di Sidebar --}}
     <div class="border-b border-white/10 bg-black/15 px-5 py-3">
+        @if ($authUser)
+            <a href="{{ route('profil.edit') }}" class="group mb-2.5 flex items-center gap-3">
+                <img src="{{ $authUser->avatar_url }}"
+                     alt="Foto profil {{ $authUser->nama_lengkap }}"
+                     class="h-10 w-10 shrink-0 rounded-full border-2 border-emas/70 bg-zamrud object-cover shadow-xs transition group-hover:border-emas">
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-bold text-white group-hover:text-emas-light">{{ $authUser->nama_lengkap }}</p>
+                    <p class="truncate text-[11px] text-emerald-200/80">{{ '@'.$authUser->username }}</p>
+                </div>
+            </a>
+        @endif
         <p class="text-[10px] font-semibold tracking-wider text-emerald-200/75 uppercase">Peran Akun</p>
         <div class="mt-1.5 flex flex-wrap gap-1.5">
             @foreach ($daftarPeranSidebar as $kodePeranItem)

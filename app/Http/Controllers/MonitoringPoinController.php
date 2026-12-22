@@ -9,6 +9,7 @@ use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use App\Support\SqlView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -58,7 +59,7 @@ class MonitoringPoinController extends Controller
         $batasPoinMaks = (int) (PengaturanSekolah::query()->value('poin_maksimal_tahunan') ?? 125);
 
         // 1. Query v_poin_pelanggaran_tahunan
-        $queryPoin = DB::table('v_poin_pelanggaran_tahunan')
+        $queryPoin = SqlView::table('v_poin_pelanggaran_tahunan')
             ->when($tahunAjaran !== '', fn ($q) => $q->where('tahun_ajaran', $tahunAjaran));
 
         if ($isWaliKelas) {
@@ -92,7 +93,7 @@ class MonitoringPoinController extends Controller
             ->withQueryString();
 
         // 2. Query v_perlu_sanksi_poin (jenjang 30, 60, 75, 100, 125)
-        $querySanksi = DB::table('v_perlu_sanksi_poin')
+        $querySanksi = SqlView::table('v_perlu_sanksi_poin')
             ->when($tahunAjaran !== '', fn ($q) => $q->where('tahun_ajaran', $tahunAjaran));
 
         if ($isWaliKelas) {

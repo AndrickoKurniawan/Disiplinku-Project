@@ -10,6 +10,7 @@ use App\Models\Semester;
 use App\Models\SuratPanggilan;
 use App\Models\SuratPeringatan;
 use Illuminate\Support\Collection;
+use App\Support\SqlView;
 use Illuminate\Support\Facades\DB;
 
 class DashboardAnalitikService
@@ -66,7 +67,7 @@ class DashboardAnalitikService
             ];
         }
 
-        $baseQuery = DB::table('v_rekap_mapel_semester')
+        $baseQuery = SqlView::table('v_rekap_mapel_semester')
             ->where('semester_id', $semesterId)
             ->where('total_pertemuan', '>', 0)
             ->where('persentase_hadir', '<', $batasHadirMin)
@@ -134,7 +135,7 @@ class DashboardAnalitikService
             return $kosong;
         }
 
-        $baseQuery = DB::table('v_poin_pelanggaran_tahunan')
+        $baseQuery = SqlView::table('v_poin_pelanggaran_tahunan')
             ->where('tahun_ajaran', $tahunAjaran)
             ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds));
 
@@ -289,7 +290,7 @@ class DashboardAnalitikService
                 $punyaBinaan = ! empty($kelasBinaanIds);
                 $punyaAmpu = ! empty($pengampuIds);
                 if ($punyaBinaan || $punyaAmpu) {
-                    $antreanAlfa = DB::table('v_perlu_sp')
+                    $antreanAlfa = SqlView::table('v_perlu_sp')
                         ->where('semester_id', $semesterId)
                         ->where(function ($sub) use ($punyaBinaan, $kelasBinaanIds, $punyaAmpu, $pengampuIds): void {
                             if ($punyaBinaan && $punyaAmpu) {
@@ -304,7 +305,7 @@ class DashboardAnalitikService
                         ->count();
                 }
             } elseif (! $kelasKosongTerbatas) {
-                $antreanAlfa = DB::table('v_perlu_sp')
+                $antreanAlfa = SqlView::table('v_perlu_sp')
                     ->where('semester_id', $semesterId)
                     ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
                     ->count();
@@ -312,7 +313,7 @@ class DashboardAnalitikService
         }
 
         $antreanPoin = ($tahunAjaran !== null && $tahunAjaran !== '' && ! $kelasKosongTerbatas)
-            ? DB::table('v_perlu_sanksi_poin')
+            ? SqlView::table('v_perlu_sanksi_poin')
                 ->where('tahun_ajaran', $tahunAjaran)
                 ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
                 ->count()
@@ -390,7 +391,7 @@ class DashboardAnalitikService
         // 1. Rata-rata kehadiran sekolah per mapel pada semester terpilih
         $rataKehadiran = 100.0;
         if ($semesterId !== null) {
-            $avgHadir = DB::table('v_rekap_mapel_semester')
+            $avgHadir = SqlView::table('v_rekap_mapel_semester')
                 ->where('semester_id', $semesterId)
                 ->where('total_pertemuan', '>', 0)
                 ->avg('persentase_hadir');
@@ -432,7 +433,7 @@ class DashboardAnalitikService
             ->get();
 
         $absensiPerKelas = $semesterId !== null
-            ? DB::table('v_rekap_mapel_semester')
+            ? SqlView::table('v_rekap_mapel_semester')
                 ->selectRaw('
                     kelas_id,
                     ROUND(AVG(CASE WHEN total_pertemuan > 0 THEN persentase_hadir ELSE NULL END), 1) as rata_hadir,
@@ -457,7 +458,7 @@ class DashboardAnalitikService
             : collect();
 
         $poinTinggiPerKelas = $tahunAjaran !== ''
-            ? DB::table('v_poin_pelanggaran_tahunan')
+            ? SqlView::table('v_poin_pelanggaran_tahunan')
                 ->selectRaw('kelas_id, COUNT(*) as siswa_poin_tinggi')
                 ->where('tahun_ajaran', $tahunAjaran)
                 ->where('total_poin', '>=', 75)
@@ -529,7 +530,7 @@ class DashboardAnalitikService
             : [7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
 
         $absensiBulanan = $semesterId !== null
-            ? DB::table('v_rekap_bulanan_mapel')
+            ? SqlView::table('v_rekap_bulanan_mapel')
                 ->where('semester_id', $semesterId)
                 ->whereNotNull('bulan')
                 ->selectRaw('bulan, COALESCE(SUM(total_alfa), 0) as alfa, COALESCE(SUM(total_sakit + total_izin), 0) as sakit_izin')

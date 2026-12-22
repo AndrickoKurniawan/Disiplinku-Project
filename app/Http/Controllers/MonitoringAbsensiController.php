@@ -7,6 +7,7 @@ use App\Models\Mapel;
 use App\Models\PengaturanSekolah;
 use App\Models\Semester;
 use Illuminate\Http\Request;
+use App\Support\SqlView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -35,7 +36,7 @@ class MonitoringAbsensiController extends Controller
         $hanyaRendah = $request->boolean('hanya_rendah');
         $batasHadirMin = (int) (PengaturanSekolah::query()->value('batas_hadir_min_persen') ?? 75);
 
-        $query = DB::table('v_rekap_mapel_semester')
+        $query = SqlView::table('v_rekap_mapel_semester')
             ->where('semester_id', $semesterId);
 
         if ($konteks['isWaliKelas']) {
@@ -99,7 +100,7 @@ class MonitoringAbsensiController extends Controller
             $kelasId = 0;
         }
 
-        $query = DB::table('v_perlu_sp')
+        $query = SqlView::table('v_perlu_sp')
             ->where('semester_id', $semesterId);
 
         if ($konteks['isWaliKelas']) {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Profil\UpdateAvatarRequest;
 use App\Http\Requests\Profil\UpdatePasswordRequest;
 use App\Http\Requests\Profil\UpdateProfilRequest;
 use App\Models\LogAktivitas;
@@ -9,6 +10,8 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfilController extends Controller
@@ -91,6 +94,103 @@ class ProfilController extends Controller
         return redirect()
             ->route('profil.edit')
             ->with('success', 'Informasi profil akun Anda berhasil diperbarui.');
+    }
+
+    /**
+     * Unggah atau perbarui foto profil (avatar) pengguna ke public/uploads/avatars.
+     */
+    public function updateAvatar(UpdateAvatarRequest $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $file = $request->file('avatar');
+
+        $direktoriTujuan = public_path('uploads/avatars');
+        if (! File::isDirectory($direktoriTujuan)) {
+            File::makeDirectory($direktoriTujuan, 0755, true);
+        }
+
+        $ekstensi = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+        if (! in_array($ekstensi, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            $ekstensi = 'jpg';
+        }
+        if ($ekstensi === 'jpeg') {
+            $ekstensi = 'jpg';
+        }
+
+        $avatarLama = $user->avatar;
+        $filename = "avatar_{$user->id}_".now()->timestamp.'.'.$ekstensi;
+        if ($avatarLama === $filename || File::isFile($direktoriTujuan.'/'.$filename)) {
+            $filename = "avatar_{$user->id}_".now()->timestamp.'_'.Str::lower(Str::random(4)).'.'.$ekstensi;
+        }
+
+        $file->move(public_path('uploads/avatars'), $filename);
+
+        if (filled($avatarLama) && $avatarLama !== $filename) {
+            $namaFileLama = basename(trim((string) $avatarLama));
+            $pathLama = public_path('uploads/avatars/'.$namaFileLama);
+            if ($namaFileLama !== '' && $namaFileLama !== '.' && $namaFileLama !== '..' && File::isFile($pathLama)) {
+                File::delete($pathLama);
+            }
+        }
+
+        $user->update([
+            'avatar' => $filename,
+        ]);
+
+        LogAktivitas::catat(
+            aksi: 'UPDATE_AVATAR',
+            modul: 'Profil',
+            deskripsi: "Pengguna {$user->username} memperbarui foto profil akun.",
+            tabelReferensi: 'users',
+            referensiId: $user->id,
+            dataLama: ['avatar' => $avatarLama],
+            dataBaru: ['avatar' => $filename],
+            userId: $user->id,
+            request: $request,
+        );
+
+        return redirect()
+            ->route('profil.edit')
+            ->with('success', 'Foto profil akun Anda berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus foto profil pengguna beserta file fisiknya di server.
+     */
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $avatarLama = $user->avatar;
+
+        if (! filled($avatarLama)) {
+            return redirect()
+                ->route('profil.edit')
+                ->with('warning', 'Anda belum memiliki foto profil untuk dihapus.');
+        }
+
+        $user->hapusFileAvatar();
+
+        $user->update([
+            'avatar' => null,
+        ]);
+
+        LogAktivitas::catat(
+            aksi: 'HAPUS_AVATAR',
+            modul: 'Profil',
+            deskripsi: "Pengguna {$user->username} menghapus foto profil akun.",
+            tabelReferensi: 'users',
+            referensiId: $user->id,
+            dataLama: ['avatar' => $avatarLama],
+            dataBaru: ['avatar' => null],
+            userId: $user->id,
+            request: $request,
+        );
+
+        return redirect()
+            ->route('profil.edit')
+            ->with('success', 'Foto profil akun Anda berhasil dihapus.');
     }
 
     /**

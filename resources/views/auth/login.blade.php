@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" class="h-full">
 <head>
+    <meta name="google-site-verification" content="Reem3uy9uOPrSjYFgI9gKqlmsS3S2a-IbL18HAJzSOk" />
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">

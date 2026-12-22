@@ -157,16 +157,23 @@
                     @endphp
                     <tr>
                         <td>
-                            <p class="font-semibold text-slate-800">{{ $item->nama_lengkap }}</p>
-                            <p class="font-mono text-xs text-slate-500">
-                                NIS {{ $item->username }}
-                                @if ($item->siswa?->nisn)
-                                    &bull; NISN {{ $item->siswa->nisn }}
-                                @endif
-                            </p>
-                            @if (filled($item->email))
-                                <p class="text-xs text-slate-500">{{ $item->email }}</p>
-                            @endif
+                            <div class="flex items-center gap-3">
+                                <img src="{{ $item->avatar_url }}"
+                                     alt="Foto profil {{ $item->nama_lengkap }}"
+                                     class="h-9 w-9 shrink-0 rounded-full border border-slate-200 bg-zamrud object-cover">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-slate-800">{{ $item->nama_lengkap }}</p>
+                                    <p class="font-mono text-xs text-slate-500">
+                                        NIS {{ $item->username }}
+                                        @if ($item->siswa?->nisn)
+                                            &bull; NISN {{ $item->siswa->nisn }}
+                                        @endif
+                                    </p>
+                                    @if (filled($item->email))
+                                        <p class="text-xs text-slate-500">{{ $item->email }}</p>
+                                    @endif
+                                </div>
+                            </div>
                         </td>
                         <td>
                             @if ($kelasAktifSiswa)
@@ -248,11 +255,18 @@
                 @forelse ($daftarUser as $item)
                     <tr>
                         <td>
-                            <p class="font-semibold text-slate-800">{{ $item->nama_lengkap }}</p>
-                            <p class="font-mono text-xs text-slate-500">{{ '@'.$item->username }}</p>
-                            @if (filled($item->email))
-                                <p class="text-xs text-slate-500">{{ $item->email }}</p>
-                            @endif
+                            <div class="flex items-center gap-3">
+                                <img src="{{ $item->avatar_url }}"
+                                     alt="Foto profil {{ $item->nama_lengkap }}"
+                                     class="h-9 w-9 shrink-0 rounded-full border border-slate-200 bg-zamrud object-cover">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-slate-800">{{ $item->nama_lengkap }}</p>
+                                    <p class="font-mono text-xs text-slate-500">{{ '@'.$item->username }}</p>
+                                    @if (filled($item->email))
+                                        <p class="text-xs text-slate-500">{{ $item->email }}</p>
+                                    @endif
+                                </div>
+                            </div>
                         </td>
                         <td><x-admin.badge warna="hijau">{{ \App\Models\User::labelForRole($item->role) }}</x-admin.badge></td>
                         <td>

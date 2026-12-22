@@ -25,16 +25,25 @@
     {{-- Spanduk Sambutan Ramah Siswa --}}
     <div class="overflow-hidden rounded-2xl border border-zamrud/20 bg-gradient-to-r from-zamrud to-zamrud-dark p-5 text-white shadow-sm sm:p-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="min-w-0">
-                <p class="text-xs font-semibold tracking-wider text-emas-light uppercase">
-                    Portal Peserta Didik &bull; {{ $semesterAktif ? 'TA '.$semesterAktif->tahun_ajaran.' ('.ucfirst($semesterAktif->semester).')' : 'Tahun Ajaran Berjalan' }}
-                </p>
-                <h2 class="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-                    Halo, {{ $siswa->nama_siswa }}!
-                </h2>
-                <p class="mt-1 text-xs leading-relaxed text-emerald-100/90 sm:text-sm">
-                    Pantau kehadiran belajar, catatan kedisiplinan, dan surat pemberitahuan sekolahmu secara mandiri di sini.
-                </p>
+            <div class="flex min-w-0 items-center gap-4">
+                @if (auth()->user())
+                    <a href="{{ route('profil.edit') }}" class="shrink-0">
+                        <img src="{{ auth()->user()->avatar_url }}"
+                             alt="Foto profil {{ $siswa->nama_siswa }}"
+                             class="h-14 w-14 rounded-full border-2 border-emas/75 bg-zamrud object-cover shadow-sm">
+                    </a>
+                @endif
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold tracking-wider text-emas-light uppercase">
+                        Portal Peserta Didik &bull; {{ $semesterAktif ? 'TA '.$semesterAktif->tahun_ajaran.' ('.ucfirst($semesterAktif->semester).')' : 'Tahun Ajaran Berjalan' }}
+                    </p>
+                    <h2 class="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                        Halo, {{ $siswa->nama_siswa }}!
+                    </h2>
+                    <p class="mt-1 text-xs leading-relaxed text-emerald-100/90 sm:text-sm">
+                        Pantau kehadiran belajar, catatan kedisiplinan, dan surat pemberitahuan sekolahmu secara mandiri di sini.
+                    </p>
+                </div>
             </div>
 
             <div class="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-end">

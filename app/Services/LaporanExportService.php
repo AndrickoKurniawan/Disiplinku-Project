@@ -7,6 +7,7 @@ use App\Models\Semester;
 use App\Models\SuratPanggilan;
 use App\Models\SuratPeringatan;
 use Illuminate\Support\Collection;
+use App\Support\SqlView;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -53,7 +54,7 @@ class LaporanExportService
             || ($tanggalSelesai !== null && $tanggalSelesai !== '');
 
         if (! $pakaiRentangTanggal) {
-            return DB::table('v_rekap_mapel_semester')
+            return SqlView::table('v_rekap_mapel_semester')
                 ->where('semester_id', $semesterId)
                 ->when($kelasIdsBinaan !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIdsBinaan))
                 ->when($kelasId !== null && $kelasId > 0, fn ($q) => $q->where('kelas_id', $kelasId))
@@ -174,7 +175,7 @@ class LaporanExportService
             || ($tanggalSelesai !== null && $tanggalSelesai !== '');
 
         if (! $pakaiRentangTanggal) {
-            return DB::table('v_poin_pelanggaran_tahunan')
+            return SqlView::table('v_poin_pelanggaran_tahunan')
                 ->where('tahun_ajaran', $tahunAjaran)
                 ->when($kelasIdsBinaan !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIdsBinaan))
                 ->when($kelasId !== null && $kelasId > 0, fn ($q) => $q->where('kelas_id', $kelasId))

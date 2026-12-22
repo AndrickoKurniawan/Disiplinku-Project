@@ -317,6 +317,8 @@ class UserController extends Controller
             );
         }
 
+        $user->hapusFileAvatar();
+
         $this->catat('HAPUS', self::MODUL, "Menghapus {$label}.", $user, $snapshot, null);
 
         return redirect()->to($redirectUrl)->with('success', "{$label} berhasil dihapus.");

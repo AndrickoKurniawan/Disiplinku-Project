@@ -11,6 +11,7 @@ use App\Models\Siswa;
 use App\Models\SuratPanggilan;
 use App\Models\SuratPeringatan;
 use Illuminate\Http\Request;
+use App\Support\SqlView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -89,7 +90,7 @@ class PortalSiswaController extends Controller
         $batas = $this->ambilBatasSekolah();
 
         $rekapMapel = $semesterAktif !== null
-            ? DB::table('v_rekap_mapel_semester')
+            ? SqlView::table('v_rekap_mapel_semester')
                 ->where('siswa_id', $siswaId)
                 ->where('semester_id', $semesterAktif->id)
                 ->orderBy('nama_mapel')
@@ -116,7 +117,7 @@ class PortalSiswaController extends Controller
         ];
 
         $rekapPoin = $tahunAjaran !== null
-            ? DB::table('v_poin_pelanggaran_tahunan')
+            ? SqlView::table('v_poin_pelanggaran_tahunan')
                 ->where('siswa_id', $siswaId)
                 ->where('tahun_ajaran', $tahunAjaran)
                 ->first()
@@ -189,7 +190,7 @@ class PortalSiswaController extends Controller
         $batas = $this->ambilBatasSekolah();
 
         $rekapMapel = $semesterId > 0
-            ? DB::table('v_rekap_mapel_semester')
+            ? SqlView::table('v_rekap_mapel_semester')
                 ->where('siswa_id', $siswaId)
                 ->where('semester_id', $semesterId)
                 ->when($mapelId > 0, fn ($q) => $q->where('mapel_id', $mapelId))
@@ -198,7 +199,7 @@ class PortalSiswaController extends Controller
             : collect();
 
         $opsiMapel = $semesterId > 0
-            ? DB::table('v_rekap_mapel_semester')
+            ? SqlView::table('v_rekap_mapel_semester')
                 ->where('siswa_id', $siswaId)
                 ->where('semester_id', $semesterId)
                 ->orderBy('nama_mapel')
@@ -289,7 +290,7 @@ class PortalSiswaController extends Controller
         $batas = $this->ambilBatasSekolah();
 
         $rekapPoin = $tahunAjaran !== ''
-            ? DB::table('v_poin_pelanggaran_tahunan')
+            ? SqlView::table('v_poin_pelanggaran_tahunan')
                 ->where('siswa_id', $siswaId)
                 ->where('tahun_ajaran', $tahunAjaran)
                 ->first()

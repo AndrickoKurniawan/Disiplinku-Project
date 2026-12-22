@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Collection;
+use App\Support\SqlView;
 use Illuminate\Support\Facades\DB;
 
 class HitungSpService
@@ -14,7 +15,7 @@ class HitungSpService
      */
     public function evaluasiAlfaPerMapel(int $siswaId, int $mapelId, int $semesterId): ?object
     {
-        return DB::table('v_perlu_sp')
+        return SqlView::table('v_perlu_sp')
             ->where('siswa_id', $siswaId)
             ->where('mapel_id', $mapelId)
             ->where('semester_id', $semesterId)
@@ -29,7 +30,7 @@ class HitungSpService
      */
     public function evaluasiPoinTahunan(int $siswaId, string $tahunAjaran): ?object
     {
-        return DB::table('v_perlu_sanksi_poin')
+        return SqlView::table('v_perlu_sanksi_poin')
             ->where('siswa_id', $siswaId)
             ->where('tahun_ajaran', $tahunAjaran)
             ->orderByDesc('batas_poin')
@@ -44,7 +45,7 @@ class HitungSpService
      */
     public function daftarKandidatAlfa(int $semesterId, ?array $batasanKelasIds = null, ?int $filterKelasId = null): Collection
     {
-        $query = DB::table('v_perlu_sp')
+        $query = SqlView::table('v_perlu_sp')
             ->where('semester_id', $semesterId);
 
         if ($batasanKelasIds !== null) {
@@ -78,7 +79,7 @@ class HitungSpService
             return collect();
         }
 
-        $query = DB::table('v_perlu_sanksi_poin')
+        $query = SqlView::table('v_perlu_sanksi_poin')
             ->where('tahun_ajaran', $tahunAjaran);
 
         if ($batasanKelasIds !== null) {
