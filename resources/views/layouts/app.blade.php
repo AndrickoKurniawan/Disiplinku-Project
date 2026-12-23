@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — {{ config('app.name', 'Disiplinku') }} {{ $pengaturanSekolah?->nama_sekolah ?? 'SMP Negeri 2 Sungai Apit' }}</title>
+    <title>@yield('title', 'Dashboard') &mdash; {{ config('app.name', 'Disiplinku') }} {{ $pengaturanSekolah?->nama_sekolah ?? 'SMP Negeri 2 Sungai Apit' }}</title>
     <meta name="description" content="Sistem informasi kedisiplinan dan absensi SMP Negeri 2 Sungai Apit.">
 
     <meta property="og:site_name" content="Disiplinku">
@@ -89,7 +89,7 @@
             <footer class="border-t border-slate-200 bg-white px-4 py-3.5 text-xs text-slate-500 sm:px-6 lg:px-8">
                 <div class="flex w-full flex-col items-center justify-between gap-1.5 text-center sm:flex-row sm:gap-2 sm:text-left">
                     <span>
-                        <strong class="font-semibold text-zamrud">Disiplinku</strong> — Sistem Manajemen Kehadiran & Kedisiplinan Siswa
+                        <strong class="font-semibold text-zamrud">Disiplinku</strong> &mdash; Sistem Manajemen Kehadiran &amp; Kedisiplinan Siswa
                     </span>
                     <span>
                         {{ $pengaturanSekolah?->nama_sekolah ?? 'SMP Negeri 2 Sungai Apit' }} (NPSN {{ $pengaturanSekolah?->npsn ?? '10403473' }})
@@ -156,6 +156,45 @@
                     if (event.matches) {
                         closeDrawer();
                     }
+                });
+            });
+
+            // Pengaman anti klik ganda global untuk seluruh form simpan/ubah/hapus
+            document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                if (method === 'GET' || form.hasAttribute('data-allow-resubmit') || form.target === '_blank') {
+                    return;
+                }
+
+                if (form.dataset.submitting === '1') {
+                    event.preventDefault();
+                    return;
+                }
+
+                form.dataset.submitting = '1';
+
+                window.setTimeout(function () {
+                    form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach(function (btn) {
+                        if (btn.disabled) return;
+                        btn.dataset.lockedBySubmit = '1';
+                        btn.disabled = true;
+                        btn.classList.add('opacity-60', 'cursor-not-allowed');
+                    });
+                }, 0);
+            });
+
+            window.addEventListener('pageshow', function (event) {
+                if (!event.persisted) return;
+                document.querySelectorAll('form[data-submitting="1"]').forEach(function (form) {
+                    delete form.dataset.submitting;
+                    form.querySelectorAll('[data-locked-by-submit="1"]').forEach(function (btn) {
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                        delete btn.dataset.lockedBySubmit;
+                    });
                 });
             });
         })();

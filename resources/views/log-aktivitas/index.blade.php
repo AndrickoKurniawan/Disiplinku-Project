@@ -63,14 +63,62 @@
         </form>
     </x-admin.card>
 
+    {{-- Perawatan Kapasitas Log (Manual Khusus Admin) --}}
+    @if ($tampilkanLogSensitif)
+        <x-admin.card judul="Perawatan Kapasitas Log Aktivitas">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div class="space-y-1 text-xs text-slate-600">
+                    <p>
+                        Gunakan pembersihan manual ini di akhir tahun ajaran setelah mencadangkan basis data agar tabel <span class="font-mono font-semibold text-slate-800">log_aktivitas</span> tetap ringan.
+                    </p>
+                    <p class="text-[11px] text-slate-500">
+                        Log tertua: <strong class="text-slate-700">{{ $tanggalLogTertua ?? '-' }}</strong>
+                        &bull; Lebih dari 1 tahun ajaran (365 hari): <strong class="text-slate-700">{{ number_format($jumlahLogLebih1Tahun) }} rekaman</strong>
+                        &bull; Lebih dari 6 bulan: <strong class="text-slate-700">{{ number_format($jumlahLogLebih6Bulan) }} rekaman</strong>
+                    </p>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ route('admin.log-aktivitas.bersihkan') }}"
+                    onsubmit="return confirm('Yakin ingin menghapus permanen rekaman log aktivitas lama sesuai batas usia yang dipilih? Pastikan basis data sudah dicadangkan terlebih dahulu.');"
+                    class="flex flex-col gap-2 sm:flex-row sm:items-end"
+                >
+                    @csrf
+                    @method('DELETE')
+
+                    <div class="min-w-[230px]">
+                        <x-admin.select
+                            name="rentang_hari"
+                            label="Batas Usia Log yang Dihapus"
+                            :value="365"
+                            :options="[
+                                365 => 'Lebih dari 1 Tahun Ajaran (365 hari)',
+                                180 => 'Lebih dari 6 Bulan (180 hari)',
+                                730 => 'Lebih dari 2 Tahun (730 hari)',
+                            ]"
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold whitespace-nowrap text-red-700 shadow-xs hover:bg-red-100"
+                    >
+                        Bersihkan Log Lama
+                    </button>
+                </form>
+            </div>
+        </x-admin.card>
+    @endif
+
     {{-- Tabel Riwayat Log Aktivitas --}}
     <x-admin.tabel>
         <thead>
             <tr>
                 <th class="w-40">Waktu</th>
                 <th class="w-52">Pengguna</th>
-                <th class="w-44">Modul & Aksi</th>
-                <th>Deskripsi Aktivitas & Perubahan Data</th>
+                <th class="w-44">Modul &amp; Aksi</th>
+                <th>Deskripsi Aktivitas &amp; Perubahan Data</th>
                 @if ($tampilkanLogSensitif)
                 <th class="w-32">Alamat IP</th>
                 @endif

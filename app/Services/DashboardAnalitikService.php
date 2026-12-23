@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\AturanSanksiPoin;
+use App\Models\AturanSp;
 use App\Models\Kasus;
 use App\Models\Kelas;
 use App\Models\Pengampu;
@@ -9,8 +11,8 @@ use App\Models\PengaturanSekolah;
 use App\Models\Semester;
 use App\Models\SuratPanggilan;
 use App\Models\SuratPeringatan;
-use Illuminate\Support\Collection;
 use App\Support\SqlView;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DashboardAnalitikService
@@ -34,7 +36,8 @@ class DashboardAnalitikService
     }
 
     /**
-     * Daftar peringatan dini siswa dengan persentase kehadiran per mapel di bawah batas minimum (< 75%).
+     * Daftar peringatan dini siswa dengan persentase kehadiran per mapel di bawah batas minimum (< 75%)
+     * yang belum tercakup oleh Surat Peringatan jalur alfa pada semester berjalan.
      *
      * @param  array<int, int>|null  $kelasIds
      * @param  array<int, int>|null  $pengampuIds
@@ -67,7 +70,7 @@ class DashboardAnalitikService
             ];
         }
 
-        $baseQuery = SqlView::table('v_rekap_mapel_semester')
+        $semuaKandidat = SqlView::table('v_rekap_mapel_semester')
             ->where('semester_id', $semesterId)
             ->where('total_pertemuan', '>', 0)
             ->where('persentase_hadir', '<', $batasHadirMin)
@@ -82,28 +85,64 @@ class DashboardAnalitikService
                         $sub->whereIn('pengampu_id', $pengampuIds);
                     }
                 });
-            });
-
-        $totalBaris = (clone $baseQuery)->count();
-        $totalSiswaUnik = (int) (clone $baseQuery)->distinct()->count('siswa_id');
-
-        $daftar = (clone $baseQuery)
+            })
             ->orderBy('persentase_hadir')
             ->orderByDesc('total_alfa')
             ->orderBy('nama_kelas')
             ->orderBy('nama_siswa')
-            ->limit($limit)
             ->get();
 
+        if ($semuaKandidat->isEmpty()) {
+            return [
+                'daftar' => collect(),
+                'total_baris' => 0,
+                'total_siswa_unik' => 0,
+            ];
+        }
+
+        $siswaIds = $semuaKandidat->pluck('siswa_id')->unique()->values()->all();
+
+        $aturanSpAktif = AturanSp::query()
+            ->aktif()
+            ->orderByDesc('tingkat_sp')
+            ->get(['tingkat_sp', 'batas_alfa']);
+
+        $spAlfaTerbit = SuratPeringatan::query()
+            ->where('semester_id', $semesterId)
+            ->where('jalur', 'alfa')
+            ->where('status', '<>', 'dibatalkan')
+            ->whereIn('siswa_id', $siswaIds)
+            ->get(['siswa_id', 'mapel_id', 'tingkat_sp'])
+            ->groupBy(fn (SuratPeringatan $sp): string => $sp->siswa_id.'-'.$sp->mapel_id)
+            ->map(fn (Collection $items): int => (int) ($items->max('tingkat_sp') ?? 0));
+
+        $belumDitindaklanjuti = $semuaKandidat
+            ->filter(function (object $baris) use ($aturanSpAktif, $spAlfaTerbit): bool {
+                $kunci = $baris->siswa_id.'-'.$baris->mapel_id;
+
+                if (! $spAlfaTerbit->has($kunci)) {
+                    return true;
+                }
+
+                $totalAlfa = (int) ($baris->total_alfa ?? 0);
+                $tingkatSpDibutuhkan = (int) ($aturanSpAktif
+                    ->filter(fn (AturanSp $aturan): bool => $totalAlfa >= (int) $aturan->batas_alfa)
+                    ->max('tingkat_sp') ?? 0);
+
+                return $spAlfaTerbit->get($kunci) < $tingkatSpDibutuhkan;
+            })
+            ->values();
+
         return [
-            'daftar' => $daftar,
-            'total_baris' => $totalBaris,
-            'total_siswa_unik' => $totalSiswaUnik,
+            'daftar' => $belumDitindaklanjuti->take($limit)->values(),
+            'total_baris' => $belumDitindaklanjuti->count(),
+            'total_siswa_unik' => $belumDitindaklanjuti->pluck('siswa_id')->unique()->count(),
         ];
     }
 
     /**
-     * Daftar peringatan dini siswa dengan akumulasi poin tahunan tinggi / mendekati batas maksimal 125 poin.
+     * Daftar peringatan dini siswa dengan akumulasi poin tahunan tinggi / mendekati batas maksimal 125 poin
+     * yang belum tercakup oleh Surat Peringatan jalur poin pada tahun ajaran berjalan.
      *
      * @param  array<int, int>|null  $kelasIds
      * @return array{
@@ -151,21 +190,75 @@ class DashboardAnalitikService
             'kritis' => (int) ($rekapKategori['kritis'] ?? 0),
         ];
 
-        $totalMendekati = (clone $baseQuery)->where('total_poin', '>=', 75)->count();
-        $totalWaspada = (clone $baseQuery)->where('total_poin', '>=', $ambangPeringatan)->count();
-
-        $daftar = (clone $baseQuery)
+        $semuaWaspada = (clone $baseQuery)
             ->where('total_poin', '>=', $ambangPeringatan)
             ->orderByDesc('total_poin')
             ->orderBy('nama_kelas')
             ->orderBy('nama_siswa')
-            ->limit($limit)
             ->get();
 
+        if ($semuaWaspada->isEmpty()) {
+            return [
+                'daftar' => collect(),
+                'total_mendekati' => 0,
+                'total_waspada' => 0,
+                'distribusi_kategori' => $distribusi,
+            ];
+        }
+
+        $siswaIds = $semuaWaspada->pluck('siswa_id')->unique()->values()->all();
+
+        $aturanPoinAktif = AturanSanksiPoin::query()
+            ->aktif()
+            ->orderByDesc('batas_poin')
+            ->get(['id', 'jenjang', 'batas_poin', 'tingkat_sp']);
+
+        $spPoinTerbit = SuratPeringatan::query()
+            ->with('aturanSanksiPoin:id,jenjang,batas_poin,tingkat_sp')
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->where('jalur', 'poin')
+            ->where('status', '<>', 'dibatalkan')
+            ->whereIn('siswa_id', $siswaIds)
+            ->get(['id', 'siswa_id', 'aturan_sanksi_poin_id', 'tingkat_sp'])
+            ->groupBy('siswa_id');
+
+        $belumDitindaklanjuti = $semuaWaspada
+            ->filter(function (object $baris) use ($aturanPoinAktif, $spPoinTerbit): bool {
+                $daftarSpSiswa = $spPoinTerbit->get($baris->siswa_id);
+
+                if ($daftarSpSiswa === null || $daftarSpSiswa->isEmpty()) {
+                    return true;
+                }
+
+                $totalPoin = (int) ($baris->total_poin ?? 0);
+                $aturanDibutuhkan = $aturanPoinAktif->first(
+                    fn (AturanSanksiPoin $aturan): bool => $totalPoin >= (int) $aturan->batas_poin
+                );
+
+                if ($aturanDibutuhkan === null) {
+                    return false;
+                }
+
+                $sudahTercakup = $daftarSpSiswa->contains(function (SuratPeringatan $sp) use ($aturanDibutuhkan): bool {
+                    $jenjangTerbit = (int) ($sp->aturanSanksiPoin?->jenjang ?? 0);
+                    $batasTerbit = (int) ($sp->aturanSanksiPoin?->batas_poin ?? 0);
+                    $tingkatTerbit = (int) ($sp->tingkat_sp ?? 0);
+
+                    return $jenjangTerbit >= (int) $aturanDibutuhkan->jenjang
+                        || $batasTerbit >= (int) $aturanDibutuhkan->batas_poin
+                        || ($aturanDibutuhkan->tingkat_sp !== null && $tingkatTerbit >= (int) $aturanDibutuhkan->tingkat_sp);
+                });
+
+                return ! $sudahTercakup;
+            })
+            ->values();
+
         return [
-            'daftar' => $daftar,
-            'total_mendekati' => $totalMendekati,
-            'total_waspada' => $totalWaspada,
+            'daftar' => $belumDitindaklanjuti->take($limit)->values(),
+            'total_mendekati' => $belumDitindaklanjuti
+                ->filter(fn (object $baris): bool => (int) ($baris->total_poin ?? 0) >= 75)
+                ->count(),
+            'total_waspada' => $belumDitindaklanjuti->count(),
             'distribusi_kategori' => $distribusi,
         ];
     }

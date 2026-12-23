@@ -125,6 +125,7 @@ Route::middleware(['auth', 'force.password'])->group(function (): void {
 
             // Audit Log Aktivitas
             Route::get('log-aktivitas', [LogAktivitasController::class, 'index'])->name('log-aktivitas.index');
+            Route::delete('/log-aktivitas/bersihkan', [LogAktivitasController::class, 'bersihkan'])->name('log-aktivitas.bersihkan');
         });
 
     Route::prefix('guru-mapel')
